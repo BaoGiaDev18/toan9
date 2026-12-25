@@ -48,7 +48,7 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
     '<div class="tren">' +
       '<span class="huy-hieu huy-hieu-cap" style="background: var(--c' + thongTin.chuong.so + ')">' +
         'C' + thongTin.chuong.so + ' · Màn ' + (thongTin.viTri + 1) + '</span>' +
-      '<div class="thanh"><div class="thanh-day" id="thanh-cau" style="width: 0%"></div></div>' +
+      '<div class="cham-cau" id="cham-cau" aria-hidden="true">' + "<i></i>".repeat(soCau) + '</div>' +
       '<span class="so" id="dem-cau">1/' + soCau + '</span>' +
     '</div>' +
     '<div class="hud">' +
@@ -67,6 +67,18 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
       '<div class="lop-phu" id="lop-phu"></div>' +
     '</div>' +
     '<div class="dieu-khien" id="dieu-khien">' + (game.dieuKhien || "") + '</div>';
+
+  // Nút "← Về chương" (nằm ngay trên khung game) được dời vào hàng trên cùng của khung
+  // cho gọn, để sân chơi và các nút điều khiển vừa một màn hình laptop.
+  var nutVe = khung.previousElementSibling;
+  if (nutVe && nutVe.tagName === "A") {
+    nutVe.className = "nut-ve";
+    nutVe.textContent = "←";
+    nutVe.title = "Về chương";
+    nutVe.setAttribute("aria-label", "Về chương");
+    khung.querySelector(".tren").prepend(nutVe);
+  }
+  var chamCau = document.getElementById("cham-cau").children;   // mỗi câu một chấm
 
   var san = document.getElementById("san-choi");
   var lopPhu = document.getElementById("lop-phu");
@@ -129,6 +141,7 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
     var chu = document.getElementById("hud-gio");
     chu.textContent = "⏱ " + giay;
     chu.classList.toggle("gap", giay <= 10);
+    document.getElementById("thanh-gio").parentNode.classList.toggle("gap", giay <= 10);   // thanh chuyển đỏ khi sắp hết giờ
     document.getElementById("thanh-gio").style.width = (conLai / giayMoiCau * 100) + "%";
     if (giay <= 5 && giay !== giayDaBip) {   // 5 giây cuối: kêu tích tắc
       giayDaBip = giay;
@@ -147,7 +160,7 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
     }
     var cau = danhSachCau[cauHienTai];
     document.getElementById("dem-cau").textContent = (cauHienTai + 1) + "/" + soCau;
-    document.getElementById("thanh-cau").style.width = (cauHienTai / soCau * 100) + "%";
+    chamCau[cauHienTai].classList.add("dang");   // chấm của câu đang làm sáng lên
 
     // Bảng câu hỏi
     var html = cau.cauHoi;
@@ -173,7 +186,7 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
     if (trangThai !== "dang-choi" && trangThai !== "het-gio") return;   // không chấm 2 lần
     trangThai = "da-tra-loi";
     var cau = danhSachCau[cauHienTai];
-    document.getElementById("thanh-cau").style.width = ((cauHienTai + 1) / soCau * 100) + "%";
+    chamCau[cauHienTai].className = dung ? "dung" : "sai";   // chấm xanh = đúng, đỏ = sai
 
     if (dung) {
       soDung++;
