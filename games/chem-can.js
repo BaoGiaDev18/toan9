@@ -16,7 +16,7 @@
 //   batDauChemCan(thongTin, danhSachCau, khung, khiXong)
 // =========================================================
 
-var CAC_TRAI = ["🍉", "🍊", "🍎", "🥝"];
+var CAC_TRAI = [anh3D("dua"), anh3D("cam"), anh3D("tao"), anh3D("kiwi")];
 var TRONG_LUC = 520;     // trọng lực kéo trái rơi xuống (px/giây²)
 
 function batDauChemCan(thongTin, danhSachCau, khung, khiXong) {
@@ -109,7 +109,7 @@ function batDauChemCan(thongTin, danhSachCau, khung, khiXong) {
       cacTrai.push({ vat: vat, la: "trai", luaChon: lc, soPhim: i + 1, conSong: true, cho: 0.2 + i * 0.7, y: 9999, xoay: 0 });
     });
     if (coBom) {
-      var bom = tc.taoVat("trai-cay bom", '<span class="hinh-trai">💣</span>');
+      var bom = tc.taoVat("trai-cay bom", '<span class="hinh-trai">' + anh3D("bom") + '</span>');
       cacTrai.push({ vat: bom, la: "bom", conSong: true, cho: 2.5, y: 9999, xoay: 0 });
     }
   }
@@ -161,7 +161,7 @@ function batDauChemCan(thongTin, danhSachCau, khung, khiXong) {
       tc.matChuoi();
       tc.chuBay(t.x, t.y - 30, "BÙM! Mất combo", "chu-trang");
       t.cho = 3; t.conSong = true;      // bom sẽ quay lại sau 3 giây
-      t.vat = tc.taoVat("trai-cay bom", '<span class="hinh-trai">💣</span>');
+      t.vat = tc.taoVat("trai-cay bom", '<span class="hinh-trai">' + anh3D("bom") + '</span>');
       return;
     }
     if (cacTrai.some(function (x) { return x.daChem; })) return;   // mỗi câu một nhát

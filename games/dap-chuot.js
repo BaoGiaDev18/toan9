@@ -56,7 +56,7 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
   for (var i = 0; i < SO_HANG; i++) {
     var vat = tc.taoVat("hang-chuot",
       '<div class="lo-hang"></div>' +
-      '<div class="chuot"><div class="bien-chuot"></div><span class="mu-chuot">⛑️</span><span class="mat-chuot">🐹</span></div>' +
+      '<div class="chuot"><div class="bien-chuot"></div><span class="mu-chuot">⛑️</span><span class="mat-chuot">' + anh3D("chuot") + '</span></div>' +
       '<div class="mieng-hang"><b>' + (i + 1) + '</b></div>');
     var hang = { vat: vat, chuot: vat.querySelector(".chuot"), luaChon: null, len: false, conLai: 0, so: i };
     vat.addEventListener("click", dapHang.bind(null, hang));
@@ -64,7 +64,7 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
   }
 
   // Cây búa đi theo chuột máy tính
-  bua = tc.taoVat("cai-bua", "🔨");
+  bua = tc.taoVat("cai-bua", anh3D("bua"));
   tc.san.addEventListener("mousemove", function (suKien) {
     var khung = tc.san.getBoundingClientRect();
     bua.style.left = (suKien.clientX - khung.left) + "px";
@@ -160,20 +160,20 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
 
     if (hang.luaChon.dung) {
       hang.vat.classList.add("dung");
-      hang.vat.querySelector(".mat-chuot").textContent = "😵";
+      hang.vat.querySelector(".mat-chuot").innerHTML = anh3D("chuot") + '<i class="cam-xuc">💫</i>';
       tc.no(x, y, "#F5B83D", 1.3);
       tc.amThanh("no");
       cacHang.forEach(function (h) { if (h !== hang) thutXuong(h); });
       tc.traLoi(true);
     } else {
       hang.vat.classList.add("sai");
-      hang.vat.querySelector(".mat-chuot").textContent = "😜";
+      hang.vat.querySelector(".mat-chuot").innerHTML = anh3D("chuot") + '<i class="cam-xuc">😜</i>';
       tc.chuBay(x, y - 20, "Hụt rồi!", "chu-trang");
       cacHang.forEach(function (h) { if (h !== hang) thutXuong(h); });
       tc.traLoi(false, "Đập nhầm chuột rồi!");
     }
     // Chuột hiện lại mặt bình thường ở câu sau
-    setTimeout(function () { hang.vat.querySelector(".mat-chuot").textContent = "🐹"; }, 1400);
+    setTimeout(function () { hang.vat.querySelector(".mat-chuot").innerHTML = anh3D("chuot"); }, 1400);
   }
 }
 

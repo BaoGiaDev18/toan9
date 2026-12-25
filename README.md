@@ -110,3 +110,10 @@ Danh sách đủ các loại hình nằm ở đầu file `js/ve-hinh.js` (biến
 1. Đặt tên game cho màn trong `data/curriculum.js` (ví dụ `game: "cau-ca"`).
 2. Viết `games/cau-ca.js` có hàm `batDauCauCa(thongTin, danhSachCau, khung, khiXong)`. Bên trong gọi `taoTroChoi(...)` (xem hướng dẫn ở đầu `js/tro-choi.js`), rồi chỉ cần lo: tạo nhân vật khi có câu mới (`khiBatDauCau`), cho chúng chuyển động (`khiCapNhat`), và gọi `tc.traLoi(true)` hoặc `tc.traLoi(false)`. Mẫu ngắn nhất là `games/ban-bong-bay.js`.
 3. Trong `game.html`: thêm thẻ `<script src="games/cau-ca.js">` và một dòng `"cau-ca": batDauCauCa` vào bảng `CAC_GAME`.
+
+## Cập nhật trang mà trình duyệt vẫn hiện bản cũ?
+Các file CSS/JS được gọi kèm `?v=...` (ví dụ `css/style.css?v=20261225c`) trong `index.html`, `chapters.html`, `game.html`.
+Mỗi lần sửa CSS/JS, đổi số `v` này (ví dụ sang ngày hôm đó) để trình duyệt tải file mới thay vì dùng bản cũ đã lưu.
+
+## Đồ vật 3D
+Ảnh đồ vật trong các game (máy bay, vịt, trái cây, chuột, búa, pháo, bia, vòi nước...) nằm trong `js/anh-3d.js` (biến `ANH_3D`, hàm `anh3D("ten")`). Ảnh tạo bằng Tripo AI, lưu dạng webp nhúng sẵn. File này phải nạp TRƯỚC các file trong `games/`.

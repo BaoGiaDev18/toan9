@@ -48,12 +48,8 @@ function batDauRotNuoc(thongTin, danhSachCau, khung, khiXong) {
     khiCapNhat: capNhat
   });
 
-  // Vòi nước vẽ bằng SVG: thân vòi, cổ cong xuống, tay vặn đỏ
-  var HINH_VOI = '<svg viewBox="0 0 60 44" class="than-voi">' +
-    '<rect x="4" y="2" width="10" height="16" rx="3" fill="#8A9AA6"/>' +
-    '<path d="M8 12 H38 Q48 12 48 22 V34 H38 V24 Q38 22 36 22 H8 Z" fill="#B8C4CC" stroke="#6E7E8A" stroke-width="2"/>' +
-    '<rect x="22" y="2" width="16" height="6" rx="3" fill="#C93D52"/><rect x="28" y="6" width="4" height="7" fill="#6E7E8A"/>' +
-    '<rect x="36" y="32" width="14" height="5" rx="2" fill="#6E7E8A"/></svg>';
+  // Vòi nước 3D, xoay ngang cho miệng vòi chĩa xuống
+  var HINH_VOI = '<span class="than-voi">' + anh3D("voi") + '</span>';
   voi.vat = tc.taoVat("voi-nuoc", HINH_VOI + '<div class="dong-nuoc" id="dong-nuoc"></div>');
 
   if (voiTuChay) document.getElementById("nut-rot").addEventListener("click", rotDuoiVoi);
