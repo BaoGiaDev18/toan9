@@ -42,7 +42,7 @@ function batDauRotNuoc(thongTin, danhSachCau, khung, khiXong) {
     lopSan: "san-thi-nghiem",
     canhNen: '<div class="ray-voi"></div><div class="ke-binh"></div>',
     dieuKhien: (voiTuChay ? '<button class="nut nut-cam" id="nut-rot" type="button">💧 Rót</button>' : '') +
-               '<p class="chu-phu goi-y-dieu-khien">' + (voiTuChay ? 'Phím Cách (Space) để rót.' : 'Bấm vào bình, hoặc phím 1–4.') + '</p>',
+               '<p class="chu-phu goi-y-dieu-khien">' + (voiTuChay ? '<span class="chi-phim">Phím Cách (Space) để rót.</span><span class="chi-cham">Bấm 💧 Rót khi vòi ở trên bình đúng.</span>' : 'Chạm vào bình<span class="chi-phim">, hoặc phím 1–4</span>.') + '</p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat

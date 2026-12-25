@@ -44,7 +44,7 @@ function batDauBanBongBay(thongTin, danhSachCau, khung, khiXong) {
               "Bấm vào quả bóng hoặc bấm phím số ghi trên bóng. Mỗi câu chỉ có một mũi tên!",
     lopSan: "san-bau-troi san-bong",
     canhNen: canhNen,
-    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Bấm vào quả bóng, hoặc phím 1–4. Bóng bay khỏi màn hình sẽ quay lại.</p>',
+    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Bấm vào quả bóng<span class="chi-phim">, hoặc phím 1–4</span>. Bóng bay khỏi màn hình sẽ quay lại.</p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat
@@ -138,6 +138,7 @@ function batDauBanBongBay(thongTin, danhSachCau, khung, khiXong) {
       else if (!b.dungYen) b.y -= b.tocDo * dt;
       if (b.y < -70 && !b.bayMat) b.y = cao + 70;
       b.x = b.xGoc + Math.sin(thoiGian * 1.3 + b.lech) * 18;
+      b.x = Math.max(42, Math.min(tc.rong() - 42, b.x));   // không lắc ra ngoài mép sân
       datViTri(b.vat, b.x, b.y, " rotate(" + Math.sin(thoiGian * 1.3 + b.lech) * 6 + "deg)");
     });
 

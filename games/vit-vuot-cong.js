@@ -43,7 +43,7 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
       '<button class="nut nut-vien" id="nut-xuong" type="button">▼ Xuống</button>' +
       '<button class="nut nut-cam" id="nut-lao" type="button">⚡ Lao tới</button>' +
     '</div>' +
-    '<p class="chu-phu goi-y-dieu-khien">Phím ↑ ↓ hoặc 1–4 để đổi làn · phím Cách (Space) để lao tới · hoặc chạm vào làn.</p>';
+    '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Phím ↑ ↓ hoặc 1–4 để đổi làn · phím Cách (Space) để lao tới · hoặc chạm vào làn.</span><span class="chi-cham">Chạm vào làn hoặc bấm ▲ ▼ để đổi làn.</span></p>';
 
   var viTri = thongTin.viTri;
   var cacVatDuong = [];  // xu và đá trên đường: { vat, lan, x, la: "xu" | "da" }

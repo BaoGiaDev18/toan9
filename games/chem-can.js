@@ -41,7 +41,7 @@ function batDauChemCan(thongTin, danhSachCau, khung, khiXong) {
               "(bấm vào trái hoặc phím số 1–4 cũng được). Mỗi câu chỉ chém được một trái!",
     tinhNangMoi: tinhNang,
     lopSan: "san-bep",
-    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Giữ chuột và vuốt qua trái cây · hoặc bấm vào trái · hoặc phím 1–4.</p>',
+    dieuKhien: '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Giữ chuột và vuốt qua trái cây · hoặc bấm vào trái · hoặc phím 1–4.</span><span class="chi-cham">Vuốt ngón tay qua trái cây, hoặc chạm vào trái.</span></p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat

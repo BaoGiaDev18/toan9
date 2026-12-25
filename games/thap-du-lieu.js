@@ -51,7 +51,7 @@ function batDauThapDuLieu(thongTin, danhSachCau, khung, khiXong) {
                  '<button class="nut nut-vien" id="nut-trai" type="button">◀ Trái</button>' +
                  '<button class="nut nut-vien" id="nut-phai" type="button">Phải ▶</button>' +
                '</div>' +
-               '<p class="chu-phu goi-y-dieu-khien">Di chuột trên sân, hoặc phím ← →, để di chuyển xe.</p>',
+               '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Di chuột trên sân, hoặc phím ← →, để di chuyển xe.</span><span class="chi-cham">Kéo ngón tay trên sân, hoặc bấm ◀ ▶, để di chuyển xe.</span></p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat
