@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toán 9+ · Học Toán qua minigame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Đầu trang: được vẽ bằng hàm veDauTrang() trong js/giao-dien.js -->
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+
+    <!-- ===== 1. PHẦN MỞ ĐẦU: lời chào bên trái, vịt trên bục bên phải ===== -->
+    <section class="hero">
+      <div class="the hero-chu">
+        <p class="nhan">Toán lớp 9 · 10 chương · 46 màn</p>
+        <h1>Leo cấp Toán 9 cùng <em>Vịt Nón Cam</em></h1>
+        <p class="chu-gioi-thieu">Mỗi màn là một minigame ngắn. Trả lời đúng để gom sao, lên cấp và mở khóa màn tiếp theo.</p>
+        <div class="hang-nut">
+          <a class="nut nut-cam" id="nut-choi-tiep" href="chapters.html">Chơi tiếp ▶</a>
+          <a class="nut nut-vien" href="chapters.html">Xem các chương</a>
+        </div>
+        <div class="hang-huy-hieu">
+          <span class="huy-hieu huy-hieu-cap" id="hh-cap">Cấp 1</span>
+          <span class="huy-hieu huy-hieu-sao" id="hh-sao">⭐ 0 sao</span>
+          <span class="huy-hieu huy-hieu-chuoi" id="hh-man">0/46 màn</span>
+        </div>
+      </div>
+
+      <!-- Sân khấu: vòng tròn nền, bậc thang, thẻ công thức bay, vịt 3D -->
+      <div class="san-khau">
+        <div class="ben-trong">
+          <!-- Thẻ công thức của vài chương, mỗi thẻ một màu chương -->
+          <!-- Khối lập phương kính: 6 mặt, mặt trước có chữ -->
+          <div class="khoi-kinh tb1">
+            <div class="lap-phuong">
+              <div class="mat truoc">x + y = 10</div><div class="mat sau"></div>
+              <div class="mat phai"></div><div class="mat trai"></div>
+              <div class="mat tren"></div><div class="mat duoi"></div>
+            </div>
+          </div>
+          <!-- Lăng trụ tam giác kính, vẽ bằng SVG -->
+          <div class="lang-tru tb3">
+            <svg viewBox="0 0 130 100" aria-hidden="true">
+              <polygon points="10,88 58,8 82,92" fill="#cfeee6" fill-opacity="0.55" stroke="#fff" stroke-width="1.5"/>
+              <polygon points="58,8 120,70 82,92" fill="#9fd8cc" fill-opacity="0.5" stroke="#fff" stroke-width="1.5"/>
+              <polygon points="10,88 82,92 120,70 60,66" fill="#e9fbf6" fill-opacity="0.35" stroke="#fff" stroke-width="1"/>
+            </svg>
+            <span>sin 30° = ½</span>
+          </div>
+          <!-- Thẻ công thức bằng kính -->
+          <div class="the-bay tb2">√49 = 7</div>
+          <div class="the-bay tb5">P = 1/6 🎲</div>
+          <div class="the-bay tb4">Δ = b² − 4ac</div>
+          <span class="sao-nho" style="left: 150px; top: 6px">⭐</span>
+          <span class="sao-nho" style="left: 70px; top: 330px; animation-delay: -1s">✨</span>
+
+          <!-- Bậc thang "leo cấp": vịt đứng trên bục cao nhất -->
+          <div class="bac bac-1">1</div>
+          <div class="bac bac-2">2</div>
+          <div class="bac buc" id="chu-buc">Cấp 1</div>
+
+          <!-- Chỗ để vịt 3D (js/nhan-vat.js vẽ vào đây). Bấm vào vịt để vịt nhảy -->
+          <div class="cho-vit" id="cho-vit" role="button" tabindex="0" aria-label="Vịt Nón Cam, bấm để vịt nhảy">
+            <div class="bong-bong" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. TIẾN ĐỘ CỦA BẠN ===== -->
+    <section class="muc">
+      <p class="nhan">Tiến độ của bạn</p>
+      <div class="luoi-thong-ke">
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🏆</span>
+          <span class="chu-phu">Cấp độ</span>
+          <span class="so-lon" style="color: var(--xanh)" id="tk-cap">1</span>
+          <div class="thanh thanh-xp"><div class="thanh-day" id="tk-thanh-xp" style="width: 0%"></div></div>
+          <span class="chu-phu" id="tk-xp">0/100 điểm lên cấp 2</span>
+        </div>
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🌟</span>
+          <span class="chu-phu">Sao đã gom</span>
+          <span class="so-lon" style="color: #8A5A00" id="tk-sao">⭐ 0</span>
+          <span class="chu-phu">Mỗi màn được tối đa 3 sao</span>
+        </div>
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🏁</span>
+          <span class="chu-phu">Màn đã qua</span>
+          <span class="so-lon" style="color: var(--la)" id="tk-man">0/46</span>
+          <div class="thanh"><div class="thanh-day" id="tk-thanh-man" style="width: 0%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. CÁCH CHƠI ===== -->
+    <section class="muc">
+      <p class="nhan">Cách chơi</p>
+      <h2>Ba bước để leo cấp</h2>
+      <div class="cac-buoc">
+        <div class="the buoc" style="--mau: var(--cam)">
+          <span class="so-buoc">1</span>
+          <h3>Chọn chương</h3>
+          <p>Mỗi chương là một phần trong sách Toán 9, có nhiều màn từ dễ đến khó.</p>
+        </div>
+        <div class="the buoc" style="--mau: var(--c8)">
+          <span class="so-buoc">2</span>
+          <h3>Vượt màn</h3>
+          <p>Mỗi chương một minigame: cân thăng bằng, đua tính nhẩm, thám tử hình học, tung xúc xắc. Sai thì xem lời giải rồi làm câu tiếp.</p>
+        </div>
+        <div class="the buoc" style="--mau: var(--la)">
+          <span class="so-buoc">3</span>
+          <h3>Gom sao, lên cấp</h3>
+          <p>Đúng từ một nửa số câu là qua màn. Cứ 100 điểm bạn lên một cấp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. CÁC CHƯƠNG ===== -->
+    <section class="muc">
+      <p class="nhan">10 chương</p>
+      <h2>Chọn chương để bắt đầu</h2>
+      <div class="luoi-chuong" id="luoi-chuong"></div>
+    </section>
+
+    <footer class="chan-trang">Toán 9+ · Nội dung theo sách Kết nối tri thức với cuộc sống. Điểm đang lưu trên máy này (chưa cần đăng nhập).</footer>
+  </main>
+
+  <!-- Thứ tự nạp: dữ liệu trước, rồi code dùng chung, cuối cùng là code của trang -->
+  <script src="data/curriculum.js"></script>
+  <script src="js/tien-do.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <!-- Vịt Nón Cam 3D (module: chỉ chạy khi mở bằng Live Server) -->
+  <script type="module" src="js/nhan-vat.js"></script>
+  <script>
+    veDauTrang();
+    veLuoiChuong(document.getElementById("luoi-chuong"));
+
+    // Nút "Chơi tiếp" dẫn tới màn nên chơi tiếp
+    var manTiep = timManChoiTiep();
+    if (manTiep) document.getElementById("nut-choi-tiep").href = "game.html?man=" + manTiep.id;
+
+    // Tính các con số
+    var tongMan = 0, tongDaQua = 0;
+    layLop().chuong.forEach(function (chuong) {
+      tongMan += chuong.man.length;
+      tongDaQua += demManDaQua(chuong);
+    });
+    var tongDiem = tinhTongDiem();
+    var cap = tinhCap(tongDiem);
+    var diemTrongCap = tongDiem % DIEM_MOI_CAP;
+    var tongSao = tinhTongSao();
+
+    // Điền vào trang
+    document.getElementById("hh-cap").textContent = "Cấp " + cap;
+    document.getElementById("hh-sao").textContent = "⭐ " + tongSao + " sao";
+    document.getElementById("hh-man").textContent = tongDaQua + "/" + tongMan + " màn";
+    document.getElementById("chu-buc").textContent = "Cấp " + cap;
+    document.getElementById("tk-cap").textContent = cap;
+    document.getElementById("tk-xp").textContent = diemTrongCap + "/" + DIEM_MOI_CAP + " điểm lên cấp " + (cap + 1);
+    document.getElementById("tk-sao").textContent = "⭐ " + tongSao;
+    document.getElementById("tk-man").textContent = tongDaQua + "/" + tongMan;
+
+    // Đợi một chút rồi mới đổi độ dài thanh, để thanh "chạy" cho vui mắt
+    setTimeout(function () {
+      document.getElementById("tk-thanh-xp").style.width = (diemTrongCap / DIEM_MOI_CAP * 100) + "%";
+      document.getElementById("tk-thanh-man").style.width = (tongDaQua / tongMan * 100) + "%";
+    }, 200);
+
+    // Đặt vịt lên bục (chờ file nhan-vat.js tải xong)
+    function datVit() {
+      var choVit = document.getElementById("cho-vit");
+      window.nhanVat.ganVaoTrangChu(choVit);
+      // Bấm phím Enter khi đang chọn vịt cũng làm vịt nhảy
+      choVit.addEventListener("keydown", function (e) { if (e.key === "Enter") choVit.click(); });
+    }
+    if (window.nhanVat) datVit();
+    else document.addEventListener("nhan-vat-san-sang", datVit);
+  </script>
+</body>
+</html>

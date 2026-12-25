@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chọn chương · Toán 9+</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+
+    <!-- KHU 1: danh sách chương (hiện khi địa chỉ là chapters.html) -->
+    <section id="khu-chuong">
+      <p class="nhan">Lớp 9</p>
+      <h1>Chọn chương</h1>
+      <div class="luoi-chuong" id="luoi-chuong"></div>
+    </section>
+
+    <!-- KHU 2: lộ trình màn của một chương (hiện khi địa chỉ là chapters.html?chuong=lop9-c1) -->
+    <section id="khu-man" class="an">
+      <a class="nut nut-vien nut-nho" href="chapters.html">← Tất cả chương</a>
+
+      <!-- Đầu chương: ô biểu tượng màu chương, tên chương, thanh tiến độ -->
+      <div class="dau-chuong" id="dau-chuong">
+        <div class="o-bieu-tuong" id="bieu-tuong-chuong"></div>
+        <div class="noi-dung">
+          <p class="nhan" id="so-chuong"></p>
+          <h1 id="ten-chuong"></h1>
+          <div class="tien-do-chuong">
+            <div class="thanh"><div class="thanh-day" id="thanh-chuong" style="width: 0%"></div></div>
+            <span class="so" id="so-man-qua"></span>
+          </div>
+        </div>
+      </div>
+      <p class="chu-phu" id="ghi-chu-chuong"></p>
+      <div class="the lo-trinh" id="lo-trinh"></div>
+    </section>
+
+  </main>
+
+  <script src="data/curriculum.js"></script>
+  <script src="js/tien-do.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <!-- Nhân vật Vịt Nón Cam 3D (module: chỉ chạy khi mở bằng Live Server) -->
+  <script type="module" src="js/nhan-vat.js"></script>
+  <script>
+    veDauTrang();
+
+    // Đọc tham số trên địa chỉ, ví dụ chapters.html?chuong=lop9-c1&moi=lop9-c1-m2
+    var thamSo = new URLSearchParams(location.search);
+    var idChuong = thamSo.get("chuong");
+    var idManMoiMo = thamSo.get("moi");   // màn vừa mở khóa (để chạy hiệu ứng)
+    var chuong = idChuong ? timChuong(idChuong) : null;
+
+    if (!chuong) {
+      // Không chọn chương nào: hiện lưới chương
+      veLuoiChuong(document.getElementById("luoi-chuong"));
+    } else {
+      // Đã chọn chương: ẩn khu 1, hiện khu 2
+      document.getElementById("khu-chuong").classList.add("an");
+      document.getElementById("khu-man").classList.remove("an");
+      veLoTrinh(chuong);
+    }
+
+    // Vẽ lộ trình ziczac các màn của một chương
+    function veLoTrinh(chuong) {
+      document.title = "Chương " + chuong.so + " · Toán 9+";
+      // Màu của chương (biến --c1 ... --c10 trong style.css)
+      document.getElementById("dau-chuong").style.setProperty("--mau", "var(--c" + chuong.so + ")");
+      document.getElementById("bieu-tuong-chuong").textContent = chuong.bieuTuong;
+      document.getElementById("so-chuong").textContent = "Chương " + chuong.so + " · " + chuong.man.length + " màn";
+      document.getElementById("ten-chuong").textContent = chuong.ten;
+      var soManQua = demManDaQua(chuong);
+      document.getElementById("so-man-qua").textContent = soManQua + "/" + chuong.man.length;
+      setTimeout(function () {
+        document.getElementById("thanh-chuong").style.width = (soManQua / chuong.man.length * 100) + "%";
+      }, 200);
+
+      var coGame = chuong.man.some(function (man) { return man.game; });
+      document.getElementById("ghi-chu-chuong").textContent = coGame
+        ? "Qua màn trước để mở màn sau. Đạt từ 1 sao trở lên là qua màn."
+        : "🚧 Game cho chương này đang được làm. Bạn xem trước tên các màn nhé!";
+
+      var tienDo = docTienDo();
+      var html = "";
+      var daGapManHienTai = false;   // màn "hiện tại" (cam, phập phồng) chỉ có 1
+
+      chuong.man.forEach(function (man, viTri) {
+        var ketQua = tienDo[man.id];
+        var daQua = ketQua && ketQua.daQua;
+        var moKhoa = daMoKhoa(chuong, viTri);
+        var lopCss, noiDung, sao = "";
+
+        if (!man.game) {
+          lopCss = "khoa"; noiDung = "🚧";          // chưa có game
+        } else if (daQua) {
+          lopCss = "da-qua"; noiDung = viTri + 1;
+          sao = "⭐".repeat(ketQua.sao);
+        } else if (moKhoa && !daGapManHienTai) {
+          lopCss = "hien-tai"; noiDung = viTri + 1;
+          daGapManHienTai = true;
+        } else if (moKhoa) {
+          lopCss = ""; noiDung = viTri + 1;
+        } else {
+          lopCss = "khoa"; noiDung = "🔒";
+        }
+
+        // Màn vừa mở khóa thì thêm hiệu ứng xoay
+        if (man.id === idManMoiMo) lopCss += " mo-khoa";
+
+        // Màn bấm được dùng thẻ <a>, màn khóa dùng thẻ <span>
+        var nut;
+        if (lopCss.indexOf("khoa") === 0) {
+          nut = '<span class="nut-man ' + lopCss + '">' + noiDung + '</span>';
+        } else {
+          nut = '<a class="nut-man ' + lopCss + '" href="game.html?man=' + man.id + '">' + noiDung + '</a>';
+        }
+
+        html += '<div class="muc-man">' + nut +
+                  '<span class="ten-man">' + man.ten + '</span>' +
+                  '<span class="chu-phu">' + (sao || (man.game ? "" : "Sắp có")) + '</span>' +
+                '</div>';
+      });
+
+      document.getElementById("lo-trinh").innerHTML = html;
+
+      // Đặt vịt vào lộ trình. File js/nhan-vat.js tải hơi chậm (cần thư viện 3D),
+      // nên nếu chưa xong thì chờ nó báo "nhan-vat-san-sang".
+      function datVit() {
+        window.nhanVat.ganVaoLoTrinh(document.getElementById("lo-trinh"), idManMoiMo);
+      }
+      if (window.nhanVat) datVit();
+      else document.addEventListener("nhan-vat-san-sang", datVit);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chơi · Toán 9+</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- KaTeX: vẽ công thức toán (hệ phương trình, căn, phân số) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <!-- Pháo giấy khi qua màn (không bắt buộc, mất mạng thì game vẫn chạy) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+    <a class="nut nut-vien nut-nho" id="link-ve-chuong" href="chapters.html">← Về chương</a>
+    <!-- Game sẽ vẽ mọi thứ vào thẻ này -->
+    <div class="the man-choi" id="khung-game" style="margin-top: var(--cach-4)"></div>
+  </main>
+
+  <!-- Dữ liệu -->
+  <script src="data/curriculum.js"></script>
+  <script src="data/questions/lop9.js"></script>
+  <!-- Code dùng chung -->
+  <script src="js/tien-do.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/tro-choi.js"></script>
+  <script src="js/ve-hinh.js"></script>
+  <!-- Các loại game (mỗi loại một file) -->
+  <script src="games/ban-may-bay.js"></script>
+  <script src="games/vit-vuot-cong.js"></script>
+  <script src="games/ban-bong-bay.js"></script>
+  <script src="games/dap-chuot.js"></script>
+  <script src="games/chem-can.js"></script>
+  <script src="games/phao-thu.js"></script>
+  <script src="games/tiem-pizza.js"></script>
+  <script src="games/thap-du-lieu.js"></script>
+  <script src="games/mo-khoa.js"></script>
+  <script src="games/rot-nuoc.js"></script>
+
+  <script>
+    veDauTrang();
+
+    // Bảng tra: tên game (trong curriculum.js) → hàm bắt đầu game đó
+    var CAC_GAME = {
+      "ban-may-bay": batDauBanMayBay,
+      "vit-vuot-cong": batDauVitVuotCong,
+      "ban-bong-bay": batDauBanBongBay,
+      "dap-chuot": batDauDapChuot,
+      "chem-can": batDauChemCan,
+      "phao-thu": batDauPhaoThu,
+      "tiem-pizza": batDauTiemPizza,
+      "thap-du-lieu": batDauThapDuLieu,
+      "mo-khoa": batDauMoKhoa,
+      "rot-nuoc": batDauRotNuoc
+    };
+
+    var khung = document.getElementById("khung-game");
+
+    // 1. Đọc id màn trên địa chỉ: game.html?man=lop9-c1-m1
+    var idMan = new URLSearchParams(location.search).get("man");
+    var thongTin = timMan(idMan);   // { chuong, man, viTri } hoặc null
+
+    // 2. Kiểm tra màn có hợp lệ không, rồi mới bắt đầu
+    if (!thongTin) {
+      baoLoi("Không tìm thấy màn này.");
+    } else {
+      document.getElementById("link-ve-chuong").href = "chapters.html?chuong=" + thongTin.chuong.id;
+      document.title = thongTin.man.ten + " · Toán 9+";
+
+      var danhSachCau = QUESTIONS[idMan];
+
+      if (!daMoKhoa(thongTin.chuong, thongTin.viTri)) {
+        baoLoi("🔒 Màn này chưa mở. Hãy qua màn trước đã nhé!");
+      } else if (!danhSachCau || danhSachCau.length === 0) {
+        baoLoi("🚧 Màn này chưa có câu hỏi.");
+      } else if (CAC_GAME[thongTin.man.game]) {
+        // Tìm hàm của game trong bảng tra rồi gọi nó
+        var batDauGame = CAC_GAME[thongTin.man.game];
+        batDauGame(thongTin, danhSachCau, khung, ketThucMan);
+      } else {
+        baoLoi("🚧 Game cho màn này đang được làm.");
+      }
+    }
+
+    function baoLoi(loiNhan) {
+      khung.innerHTML = '<p style="text-align:center">' + loiNhan + '</p>' +
+                        '<a class="nut nut-xanh" href="chapters.html">Về danh sách chương</a>';
+    }
+
+    // 3. Màn hình kết thúc. Mọi game đều gọi hàm này khi chơi xong.
+    function ketThucMan(soDung, tongCau) {
+      var diem = soDung * 10;
+      var sao = tinhSao(soDung, tongCau);
+      var tangThem = ghiKetQua(thongTin.man.id, diem, sao);
+      veDauTrang();   // cập nhật sao, cấp, thanh XP trên đầu trang
+
+      // Vẽ 3 ngôi sao: sao đạt được sáng, còn lại mờ
+      var htmlSao = "";
+      for (var i = 1; i <= 3; i++) {
+        htmlSao += i <= sao ? "<span>⭐</span>" : '<span class="mo">⭐</span>';
+      }
+
+      // Màn tiếp theo trong chương (nếu có)
+      var manTiep = thongTin.chuong.man[thongTin.viTri + 1];
+      var nutTiep = "";
+      if (sao >= 1 && manTiep && manTiep.game) {
+        nutTiep = '<a class="nut nut-cam" href="chapters.html?chuong=' + thongTin.chuong.id +
+                  '&moi=' + manTiep.id + '">Màn tiếp ▶</a>';
+      }
+
+      var loiKhen = sao === 3 ? "Xuất sắc!" : sao === 2 ? "Làm tốt lắm!" : sao === 1 ? "Qua màn rồi!" : "Chưa qua, thử lại nhé!";
+
+      khung.innerHTML =
+        '<div class="ket-thuc">' +
+          '<div class="sao-to">' + htmlSao + '</div>' +
+          '<h2>' + loiKhen + '</h2>' +
+          '<p>Đúng <b class="so">' + soDung + '/' + tongCau + '</b> câu · ' +
+          '<span class="so" style="color: var(--cam-dam)">' + diem + ' điểm</span></p>' +
+          (tangThem > 0 ? '<p class="so" style="color: var(--cam-dam); font-size: 1.4rem">+' + tangThem + ' XP</p>' : '') +
+          (sao === 0 ? '<p class="chu-phu">Cần đúng ít nhất một nửa số câu để qua màn.</p>' : '') +
+          '<div class="hang-nut" style="justify-content: center">' +
+            nutTiep +
+            '<a class="nut nut-xanh" href="game.html?man=' + thongTin.man.id + '">Chơi lại</a>' +
+            '<a class="nut nut-vien" href="chapters.html?chuong=' + thongTin.chuong.id + '">Về chương</a>' +
+          '</div>' +
+        '</div>';
+
+      // Bắn pháo giấy khi qua màn (chỉ khi thư viện tải được)
+      if (sao >= 1 && typeof confetti === "function") {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, disableForReducedMotion: true });
+      }
+    }
+  </script>
+</body>
+</html>
