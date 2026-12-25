@@ -62,6 +62,43 @@ function veLuoiChuong(phanTu) {
   phanTu.innerHTML = html;
 }
 
+// Vẽ con đường cong nối các nút màn trong lộ trình (trang chương).
+// Đoạn đã đi qua (tới màn đã qua cuối cùng) tô xanh lá, đoạn còn lại là nét đứt mờ.
+// Gọi lại khi đổi cỡ cửa sổ vì vị trí các nút thay đổi.
+function veDuongNoi(loTrinh) {
+  var cu = loTrinh.querySelector(".duong-noi");
+  if (cu) cu.remove();
+  var cacNut = loTrinh.querySelectorAll(".nut-man");
+  if (cacNut.length < 2) return;
+
+  var khung = loTrinh.getBoundingClientRect();
+  var diem = [];           // tâm của từng nút, tính theo góc trên trái của lộ trình
+  var soDaQua = 0;         // số nút liền nhau từ đầu đã qua
+  cacNut.forEach(function (nut, i) {
+    var o = nut.getBoundingClientRect();
+    diem.push({ x: o.left - khung.left + o.width / 2, y: o.top - khung.top + o.height / 2 });
+    if (nut.classList.contains("da-qua") && soDaQua === i) soDaQua++;
+  });
+
+  // Đường cong mềm: từ điểm này sang điểm kia uốn theo đường cong Bézier
+  function taoDuong(tu, den) {
+    var d = "M" + diem[tu].x + "," + diem[tu].y;
+    for (var i = tu + 1; i <= den; i++) {
+      var a = diem[i - 1], b = diem[i], giua = (a.y + b.y) / 2;
+      d += " C" + a.x + "," + giua + " " + b.x + "," + giua + " " + b.x + "," + b.y;
+    }
+    return d;
+  }
+  // Đi qua hết các nút đã qua, rồi thêm một đoạn tới nút đang mở
+  var denXanh = Math.min(soDaQua, diem.length - 1);
+
+  var svg = '<svg class="duong-noi" width="' + khung.width + '" height="' + khung.height + '" aria-hidden="true">' +
+    '<path class="duong-nen" d="' + taoDuong(0, diem.length - 1) + '"/>' +
+    (soDaQua > 0 ? '<path class="duong-da-qua" d="' + taoDuong(0, denXanh) + '"/>' : '') +
+  '</svg>';
+  loTrinh.insertAdjacentHTML("beforeend", svg);   // để cuối, không làm lệch thứ tự ziczac (nth-child) của các màn
+}
+
 // ---------------- Dùng cho các game ----------------
 
 // Xáo trộn thứ tự một mảng (trả về mảng mới, không sửa mảng cũ)

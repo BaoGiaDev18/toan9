@@ -254,7 +254,7 @@ function viTriCanh(nut) {
   var khungNgoai = theLoTrinh.getBoundingClientRect();
   var o = nut.getBoundingClientRect();
   return {
-    trai: o.left - khungNgoai.left - RONG + 14,
+    trai: o.left - khungNgoai.left - RONG + 2,   // đứng sát bên trái nút, không đè lên nút
     tren: o.bottom - khungNgoai.top - CAO + 8
   };
 }

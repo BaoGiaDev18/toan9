@@ -68,7 +68,7 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
     // Xếp bia so le: gần - xa, thấp - cao
     var cacCho = xaoTron([[0.42, 0.55], [0.58, 0.25], [0.74, 0.62], [0.9, 0.3]]).slice(0, luaChon.length);
     luaChon.forEach(function (lc, i) {
-      var vat = tc.taoVat("bia", '<div class="hinh-bia">' + anh3D("bia") + '</div><div class="nhan-bia"><b>' + (i + 1) + '</b>' + lc.chu + '</div>');
+      var vat = tc.taoVat("bia", '<div class="hinh-bia">' + anh3D("bia") + '</div><div class="nhan-bia"><b>' + (i + 1) + '</b>' + hienPhanSo(lc.chu) + '</div>');
       var bia = { vat: vat, x: Math.min(rong * cacCho[i][0], rong - 50), yGoc: cao * cacCho[i][1], lech: Math.random() * 6,
                   luaChon: lc, soPhim: i + 1, conSong: true };
       bia.y = bia.yGoc;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Toán 9+ · Học Toán qua minigame</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
+  <link rel="stylesheet" href="css/style.css?v=20261225e">
 </head>
 <body>
 
@@ -22,11 +22,6 @@
         <div class="hang-nut">
           <a class="nut nut-cam" id="nut-choi-tiep" href="chapters.html">Chơi tiếp ▶</a>
           <a class="nut nut-vien" href="chapters.html">Xem các chương</a>
-        </div>
-        <div class="hang-huy-hieu">
-          <span class="huy-hieu huy-hieu-cap" id="hh-cap">Cấp 1</span>
-          <span class="huy-hieu huy-hieu-sao" id="hh-sao">⭐ 0 sao</span>
-          <span class="huy-hieu huy-hieu-chuoi" id="hh-man">0/46 màn</span>
         </div>
       </div>
 
@@ -131,11 +126,11 @@
   </main>
 
   <!-- Thứ tự nạp: dữ liệu trước, rồi code dùng chung, cuối cùng là code của trang -->
-  <script src="data/curriculum.js?v=20261225d"></script>
-  <script src="js/tien-do.js?v=20261225d"></script>
-  <script src="js/giao-dien.js?v=20261225d"></script>
+  <script src="data/curriculum.js?v=20261225e"></script>
+  <script src="js/tien-do.js?v=20261225e"></script>
+  <script src="js/giao-dien.js?v=20261225e"></script>
   <!-- Vịt Nón Cam 3D (module: chỉ chạy khi mở bằng Live Server) -->
-  <script type="module" src="js/nhan-vat.js?v=20261225d"></script>
+  <script type="module" src="js/nhan-vat.js?v=20261225e"></script>
   <script>
     veDauTrang();
     veLuoiChuong(document.getElementById("luoi-chuong"));
@@ -156,9 +151,6 @@
     var tongSao = tinhTongSao();
 
     // Điền vào trang
-    document.getElementById("hh-cap").textContent = "Cấp " + cap;
-    document.getElementById("hh-sao").textContent = "⭐ " + tongSao + " sao";
-    document.getElementById("hh-man").textContent = tongDaQua + "/" + tongMan + " màn";
     document.getElementById("chu-buc").textContent = "Cấp " + cap;
     document.getElementById("tk-cap").textContent = cap;
     document.getElementById("tk-xp").textContent = diemTrongCap + "/" + DIEM_MOI_CAP + " điểm lên cấp " + (cap + 1);

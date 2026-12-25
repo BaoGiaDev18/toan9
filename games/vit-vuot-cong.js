@@ -55,7 +55,7 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
                  viTri === 2 ? "Có hòn đá 🪨 lăn tới. Đổi làn để né!" :
                  viTri === 1 ? "Có đồng xu 🪙 trên đường. Đổi làn để ăn xu!" : "",
     ten: "Vịt vượt cổng",
-    bieuTuong: "🦆",
+    bieuTuong: anh3D("vit"),   // vịt nón cam (ảnh 3D), giống con vịt trong game
     huongDan: "Giải bài toán, rồi đưa vịt sang làn có <b>cổng mang đáp án đúng</b> trước khi cổng lao tới. " +
               "Vịt đang đứng giữa hai làn, không chọn là đâm vào cột đó! Giải xong sớm thì bấm <b>⚡ Lao tới</b>.",
     lopSan: "san-duong-dua",
@@ -130,7 +130,7 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
       var viTri = lanCuaDapAn.indexOf(lan);
       var lc = viTri >= 0 ? luaChon[viTri] : null;
       var vat = tc.taoVat("cong" + (lc ? "" : " cong-tuong"),
-        lc ? '<b class="so-cong">' + (lan + 1) + '</b><span class="chu-cong">' + lc.chu + '</span>' : '<span class="chu-cong">🧱</span>');
+        lc ? '<b class="so-cong">' + (lan + 1) + '</b><span class="chu-cong">' + hienPhanSo(lc.chu) + '</span>' : '<span class="chu-cong">🧱</span>');
       cacCong.push({ vat: vat, lan: lan, luaChon: lc });
     }
     xCong = tc.rong() + 20;

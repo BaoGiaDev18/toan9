@@ -105,7 +105,7 @@ function batDauChemCan(thongTin, danhSachCau, khung, khiXong) {
     luaChon.forEach(function (lc, i) {
       var vat = tc.taoVat("trai-cay",
         '<span class="hinh-trai">' + CAC_TRAI[i % 4] + '</span>' +
-        '<span class="nhan-trai"><b>' + (i + 1) + '</b>' + lc.chu + '</span>');
+        '<span class="nhan-trai"><b>' + (i + 1) + '</b>' + hienPhanSo(lc.chu) + '</span>');
       cacTrai.push({ vat: vat, la: "trai", luaChon: lc, soPhim: i + 1, conSong: true, cho: 0.2 + i * 0.7, y: 9999, xoay: 0 });
     });
     if (coBom) {

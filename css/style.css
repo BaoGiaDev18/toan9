@@ -1266,3 +1266,37 @@ a  { color: var(--xanh-dam); font-weight: 500; }
   .san-choi { height: clamp(240px, calc(100vh - 430px), 400px); }
   .goi-y-dieu-khien { margin: 0; font-size: 0.85rem; }
 }
+
+/* ================= SỬA GIAO DIỆN ĐỢT 3 (2026-12-25) ================= */
+/* Đường cong nối các màn trong trang chương (vẽ bằng veDuongNoi trong giao-dien.js) */
+.duong-noi { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.duong-noi path { fill: none; stroke-linecap: round; }
+.duong-noi .duong-nen { stroke: rgba(255, 255, 255, 0.85); stroke-width: 6; stroke-dasharray: 2 14; }
+.duong-noi .duong-da-qua { stroke: var(--la); stroke-width: 6; opacity: 0.75; }
+.lo-trinh .muc-man { position: relative; z-index: 1; }   /* nút nằm trên đường */
+
+/* Vịt nón cam trong khung "Bắt đầu" của game vịt vượt cổng */
+.bieu-tuong-to .anh-3d { height: 1.15em; width: auto; margin: 0 auto; filter: drop-shadow(0 6px 6px rgba(90, 50, 40, 0.25)); }
+
+/* Phân số trong đáp án (KaTeX): cỡ chữ bằng chữ xung quanh, không làm ô đáp án cao quá */
+.phan-so { display: inline-block; vertical-align: middle; line-height: 1; margin: 2px 0; }
+.phan-so .katex { font-size: 0.95em; }   /* dfrac: phân số cỡ lớn, dễ đọc */
+
+/* Thẻ chương: chương cuối nằm lẻ một mình ở hàng cuối thì kéo dài hết hàng (máy tính, 3 cột) */
+@media (min-width: 900px) {
+  .luoi-chuong { grid-template-columns: repeat(3, 1fr); }
+  .luoi-chuong .the-chuong:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+
+/* Điện thoại: thẻ chương xếp 2 cột, gọn hơn, để trang chủ ngắn lại */
+@media (max-width: 600px) {
+  .luoi-chuong { grid-template-columns: 1fr 1fr; gap: var(--cach-3); }
+  .the-chuong { padding: var(--cach-4) var(--cach-3) var(--cach-3); gap: var(--cach-2); }
+  .the-chuong h3 { font-size: 0.92rem; line-height: 1.3; }
+  .the-chuong .so-chuong { font-size: 0.7rem; }
+  .the-chuong .bieu-tuong { width: 34px; height: 34px; font-size: 1.05rem; border-radius: 10px; }
+  .the-chuong .ghi-chu-the { font-size: 0.8rem; }
+  .the-chuong h3 { flex: 1; }   /* tên chương dài ngắn khác nhau, thanh tiến độ vẫn thẳng hàng */
+}
+/* Tên màn có nền kính nhỏ để đường nối chạy phía sau không đè lên chữ */
+.lo-trinh .ten-man { background: rgba(255, 255, 255, 0.72); padding: 2px 10px; border-radius: 999px; }

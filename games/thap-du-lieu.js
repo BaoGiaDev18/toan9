@@ -86,7 +86,7 @@ function batDauThapDuLieu(thongTin, danhSachCau, khung, khiXong) {
     var rong = tc.rong();
     var cacLan = xaoTron([0, 1, 2, 3]);
     luaChon.forEach(function (lc, i) {
-      var vat = tc.taoVat("khoi-so-lieu", lc.chu);
+      var vat = tc.taoVat("khoi-so-lieu", hienPhanSo(lc.chu));
       vat.style.background = MAU_KHOI[i % 4];
       cacKhoi.push({ vat: vat, luaChon: lc, conSong: true, xGoc: rong * (cacLan[i] + 0.5) / 4,
                      y: -40 - i * 90, lech: Math.random() * 6 });

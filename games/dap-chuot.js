@@ -127,7 +127,7 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
     hang.conLai = thoiGianLen + Math.random() * 0.8;
     hang.mu = viTri >= 2 && Math.random() < 0.5;   // đội mũ: phải đập 2 lần
     hang.vat.classList.toggle("co-mu", hang.mu);
-    hang.vat.querySelector(".bien-chuot").textContent = luaChon.chu;
+    hang.vat.querySelector(".bien-chuot").innerHTML = hienPhanSo(luaChon.chu);
     hang.vat.classList.remove("bi-dap");
     hang.vat.classList.add("len");
   }

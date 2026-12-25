@@ -74,7 +74,7 @@ function batDauBanBongBay(thongTin, danhSachCau, khung, khiXong) {
     luaChon.forEach(function (lc, i) {
       var vat = tc.taoVat("qua-bong" + (lc.chu.length > 9 ? " chu-dai" : ""),
         '<div class="bong-tron" style="--mau-bong:' + MAU_BONG[i % 4] + '">' + anh3D("bong" + (i % 4)) +
-          '<b class="so-bong">' + (i + 1) + '</b><span>' + lc.chu + '</span>' +
+          '<b class="so-bong">' + (i + 1) + '</b><span>' + hienPhanSo(lc.chu) + '</span>' +
         '</div><div class="day-bong"></div>');
       var bong = {
         vat: vat, soPhim: i + 1, luaChon: lc, conSong: true,
