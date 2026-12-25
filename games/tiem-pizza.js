@@ -49,8 +49,8 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
   });
 
   var banh = tc.taoVat("chiec-banh", '<svg viewBox="-110 -110 220 220" class="svg-banh" id="svg-banh"></svg>');
-  var dao = tc.taoVat("con-dao", '<span>🔪</span>');
-  var khach = tc.taoVat("vi-khach", '<div class="loi-khach" id="loi-khach">Cho tôi một miếng!</div><div class="mat-khach" id="mat-khach">🧑‍🍳</div><div class="dia-khach">🍽️</div>');
+  var dao = tc.taoVat("con-dao", '<span>' + anh3D("dao") + '</span>');
+  var khach = tc.taoVat("vi-khach", '<div class="loi-khach" id="loi-khach">Cho tôi một miếng!</div><div class="mat-khach" id="mat-khach">' + anh3D("bep") + '</div><div class="dia-khach">🍽️</div>');
 
   document.getElementById("nut-cat").addEventListener("click", cat);
   banh.addEventListener("click", cat);
@@ -78,7 +78,7 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
     });
     gocDao = mieng[0].tu - 40;
     veBanh();
-    document.getElementById("mat-khach").textContent = "🧑‍🍳";
+    document.getElementById("mat-khach").innerHTML = anh3D("bep");
     document.getElementById("loi-khach").textContent = "Cho tôi miếng đúng nhé!";
   }
 
@@ -189,13 +189,13 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
     var t = tam();
 
     if (m.luaChon.dung) {
-      document.getElementById("mat-khach").textContent = "😋";
+      document.getElementById("mat-khach").innerHTML = anh3D("bep") + '<i class="cam-xuc">😋</i>';
       document.getElementById("loi-khach").textContent = "Ngon tuyệt! Đúng miếng tôi cần!";
       tc.no(viTriKhach().x, viTriKhach().y, "#F5B83D", 1.2);
       tc.chuBay(viTriKhach().x, viTriKhach().y - 70, "❤️❤️❤️", "");
       tc.traLoi(true);
     } else {
-      document.getElementById("mat-khach").textContent = "😠";
+      document.getElementById("mat-khach").innerHTML = anh3D("bep") + '<i class="cam-xuc">😠</i>';
       document.getElementById("loi-khach").textContent = "Không phải miếng này!";
       tc.chuBay(t.x, t.y, "Cắt nhầm!", "chu-trang");
       mieng.forEach(function (x) {

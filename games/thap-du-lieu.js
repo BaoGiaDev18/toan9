@@ -57,7 +57,7 @@ function batDauThapDuLieu(thongTin, danhSachCau, khung, khiXong) {
     khiCapNhat: capNhat
   });
 
-  xe.vat = tc.taoVat("xe-hung", '<span>🛒</span>');
+  xe.vat = tc.taoVat("xe-hung", '<span>' + anh3D("xe") + '</span>');
   xe.vat.style.width = rongXe + "px";
   xe.x = xe.mucTieu = tc.rong() / 2;
 

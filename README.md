@@ -112,5 +112,8 @@ Danh sách đủ các loại hình nằm ở đầu file `js/ve-hinh.js` (biến
 3. Trong `game.html`: thêm thẻ `<script src="games/cau-ca.js">` và một dòng `"cau-ca": batDauCauCa` vào bảng `CAC_GAME`.
 
 ## Cập nhật trang mà trình duyệt vẫn hiện bản cũ?
-Các file CSS/JS được gọi kèm `?v=...` (ví dụ `css/style.css?v=20261225b`) trong `index.html`, `chapters.html`, `game.html`.
+Các file CSS/JS được gọi kèm `?v=...` (ví dụ `css/style.css?v=20261225c`) trong `index.html`, `chapters.html`, `game.html`.
 Mỗi lần sửa CSS/JS, đổi số `v` này (ví dụ sang ngày hôm đó) để trình duyệt tải file mới thay vì dùng bản cũ đã lưu.
+
+## Đồ vật 3D
+Ảnh đồ vật trong các game (máy bay, vịt, trái cây, chuột, búa, pháo, bia, vòi nước...) nằm trong `js/anh-3d.js` (biến `ANH_3D`, hàm `anh3D("ten")`). Ảnh tạo bằng Tripo AI, lưu dạng webp nhúng sẵn. File này phải nạp TRƯỚC các file trong `games/`.

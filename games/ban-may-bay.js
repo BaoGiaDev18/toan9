@@ -17,18 +17,8 @@
 //   batDauBanMayBay(thongTin, danhSachCau, khung, khiXong)
 // =========================================================
 
-// Hình máy bay (SVG), mũi hướng LÊN. Máy bay địch thì xoay 180 độ cho mũi hướng xuống.
-function hinhMayBay(mauThan, mauCanh) {
-  return '<svg viewBox="0 0 80 80" class="hinh-may-bay">' +
-    // cánh lớn và cánh đuôi
-    '<path d="M40 30 L78 50 L78 58 L40 48 L2 58 L2 50 Z" fill="' + mauCanh + '"/>' +
-    '<path d="M40 64 L58 74 L58 79 L40 74 L22 79 L22 74 Z" fill="' + mauCanh + '"/>' +
-    // thân
-    '<path d="M40 2 C47 12 48 30 47 74 L33 74 C32 30 33 12 40 2 Z" fill="' + mauThan + '"/>' +
-    // buồng lái bằng kính
-    '<ellipse cx="40" cy="24" rx="4.5" ry="9" fill="#BFE6FF" stroke="#fff" stroke-width="1"/>' +
-  '</svg>';
-}
+// Hình máy bay 3D (ảnh trong js/anh-3d.js), mũi hướng LÊN. Máy bay địch thì xoay 180 độ cho mũi hướng xuống.
+function hinhMayBay(ten) { return anh3D(ten, "hinh-may-bay"); }
 
 function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
   var cacDich = [];    // máy bay địch: { vat, x, y, luaChon, lech, conSong }
@@ -75,14 +65,14 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
   // Trùm cuối (màn 5) và mây đen (màn 4 trở đi)
   var trum = null;
   if (viTri === 4) {
-    trum = tc.taoVat("trum-cuoi", '<div class="than-trum">' + hinhMayBay("#3A3036", "#C93D52") + '</div>' +
+    trum = tc.taoVat("trum-cuoi", '<div class="than-trum">' + hinhMayBay("trum") + '</div>' +
                      '<div class="mau-trum"><div class="mau-day" id="mau-trum"></div></div>');
   }
   var mayDen = viTri >= 3 ? tc.taoVat("may-den") : null;
   var xMayDen = -300;
 
   // Máy bay của mình, ở dưới cùng
-  ta.vat = tc.taoVat("may-bay-ta", hinhMayBay("#E8732A", "#B4501A") + '<span class="lua-duoi"></span>');
+  ta.vat = tc.taoVat("may-bay-ta", hinhMayBay("ta") + '<span class="lua-duoi"></span>');
   ta.x = tc.rong() / 2;
   ta.mucTieuX = ta.x;
 
@@ -148,7 +138,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
     var bien = soPhim
       ? '<div class="bien-dap-an"><b>' + soPhim + '</b>' + luaChon.chu + '</div>'
       : '<div class="bien-dap-an bien-hoi">?</div>';
-    var vat = tc.taoVat("may-bay-dich " + lop, '<div class="than-dich">' + hinhMayBay("#6B4E9B", "#3A3036") + '</div>' + bien);
+    var vat = tc.taoVat("may-bay-dich " + lop, '<div class="than-dich">' + hinhMayBay("dich") + '</div>' + bien);
     var dich = { vat: vat, x: x, xGoc: x, y: -60, soPhim: soPhim, luaChon: luaChon, lech: Math.random() * 6, conSong: true };
     vat.addEventListener("click", function () {
       if (cauNay.kieu === "chon" && !daBan && tc.dangChoi()) banVao(dich, luaChon.dung, luaChon.chu);
@@ -162,7 +152,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
     oBan.disabled = true;
     ta.mucTieuX = dich.x;      // máy bay mình lượn tới dưới mục tiêu
     tc.amThanh("ban");
-    var tenLua = tc.taoVat("ten-lua");
+    var tenLua = tc.taoVat("ten-lua", anh3D("tenlua"));
     cacDan.push({
       vat: tenLua, x: ta.x, y: tc.cao() - 60, dich: dich, tocDo: 650,
       khiToi: function () {
@@ -245,7 +235,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
 
     // Máy bay mình lượn tới mục tiêu, và lắc nhẹ
     ta.x += (ta.mucTieuX - ta.x) * Math.min(1, dt * 6);
-    datViTri(ta.vat, ta.x, cao - 45, " rotate(" + ((ta.mucTieuX - ta.x) * 0.15) + "deg)");
+    datViTri(ta.vat, ta.x, cao - 66, " rotate(" + ((ta.mucTieuX - ta.x) * 0.15) + "deg)");
 
     // Máy bay địch: càng gần hết giờ càng xuống thấp
     var tienDo = 1 - tc.conLai() / tc.giayMoiCau;     // 0 lúc đầu, 1 lúc hết giờ

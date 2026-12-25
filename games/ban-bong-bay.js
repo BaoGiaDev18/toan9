@@ -50,7 +50,7 @@ function batDauBanBongBay(thongTin, danhSachCau, khung, khiXong) {
     khiCapNhat: capNhat
   });
 
-  cung = tc.taoVat("cay-cung", '<span class="hinh-cung">🏹</span>');
+  cung = tc.taoVat("cay-cung", '<span class="hinh-cung">' + anh3D("cung") + '</span>');
 
   // Cung xoay theo chuột
   tc.san.addEventListener("mousemove", function (suKien) {
@@ -73,7 +73,7 @@ function batDauBanBongBay(thongTin, danhSachCau, khung, khiXong) {
     var rong = tc.rong();
     luaChon.forEach(function (lc, i) {
       var vat = tc.taoVat("qua-bong" + (lc.chu.length > 9 ? " chu-dai" : ""),
-        '<div class="bong-tron" style="--mau-bong:' + MAU_BONG[i % 4] + '">' +
+        '<div class="bong-tron" style="--mau-bong:' + MAU_BONG[i % 4] + '">' + anh3D("bong" + (i % 4)) +
           '<b class="so-bong">' + (i + 1) + '</b><span>' + lc.chu + '</span>' +
         '</div><div class="day-bong"></div>');
       var bong = {

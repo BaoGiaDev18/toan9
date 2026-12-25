@@ -68,8 +68,8 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
   });
 
   if (viTri === 3) tc.san.classList.add("chay-dem");
-  var oXu = viTri >= 1 ? tc.taoVat("dem-xu", "🪙 0") : null;
-  vit.vat = tc.taoVat("con-vit", '<span class="than-vit">🦆</span><span class="bong-vit"></span>');
+  var oXu = viTri >= 1 ? tc.taoVat("dem-xu", anh3D("xu") + " 0") : null;
+  vit.vat = tc.taoVat("con-vit", '<span class="than-vit">' + anh3D("vit") + '</span><span class="bong-vit"></span>');
 
   // ----- Điều khiển -----
   function doiLan(buoc) {
@@ -173,8 +173,8 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
     if (tc.dangChoi() && !daQuaCong) {
       choXu -= dt;
       choDa -= dt;
-      if (viTri >= 1 && choXu <= 0) { choXu = 1.2 + Math.random(); themVatDuong("xu", "🪙"); }
-      if (viTri >= 2 && choDa <= 0) { choDa = 3.5 + Math.random() * 2; themVatDuong("da", "🪨"); }
+      if (viTri >= 1 && choXu <= 0) { choXu = 1.2 + Math.random(); themVatDuong("xu", anh3D("xu")); }
+      if (viTri >= 2 && choDa <= 0) { choDa = 3.5 + Math.random() * 2; themVatDuong("da", anh3D("da")); }
     }
     cacVatDuong = cacVatDuong.filter(function (v) {
       v.x -= tocDo * dt * (v.la === "da" ? 1.4 : 1);
@@ -184,9 +184,9 @@ function batDauVitVuotCong(thongTin, danhSachCau, khung, khiXong) {
       if (cungLan && Math.abs(v.x - xVit()) < 28 && vit.nga <= 0) {
         if (v.la === "xu") {
           soXu++;
-          oXu.textContent = "🪙 " + soXu;
+          oXu.innerHTML = anh3D("xu") + " " + soXu;
           tc.amThanh("bam");
-          tc.chuBay(xVit(), yCuaLan(v.lan) - 30, "+🪙", "chu-vang");
+          tc.chuBay(xVit(), yCuaLan(v.lan) - 30, "+" + anh3D("xu"), "chu-vang");
         } else {
           vit.nga = 0.6;
           vit.vat.classList.remove("vap");
