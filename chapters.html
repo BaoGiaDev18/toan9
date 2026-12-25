@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chọn chương · Toán 9+</title>
-  <link rel="stylesheet" href="css/style.css?v=20261225d">
+  <link rel="stylesheet" href="css/style.css?v=20261225e">
 </head>
 <body>
 
@@ -41,11 +41,11 @@
 
   </main>
 
-  <script src="data/curriculum.js?v=20261225d"></script>
-  <script src="js/tien-do.js?v=20261225d"></script>
-  <script src="js/giao-dien.js?v=20261225d"></script>
+  <script src="data/curriculum.js?v=20261225e"></script>
+  <script src="js/tien-do.js?v=20261225e"></script>
+  <script src="js/giao-dien.js?v=20261225e"></script>
   <!-- Nhân vật Vịt Nón Cam 3D (module: chỉ chạy khi mở bằng Live Server) -->
-  <script type="module" src="js/nhan-vat.js?v=20261225d"></script>
+  <script type="module" src="js/nhan-vat.js?v=20261225e"></script>
   <script>
     veDauTrang();
 
@@ -126,6 +126,11 @@
       });
 
       document.getElementById("lo-trinh").innerHTML = html;
+
+      // Vẽ đường nối các màn (vẽ lại khi xoay điện thoại / đổi cỡ cửa sổ)
+      veDuongNoi(document.getElementById("lo-trinh"));
+      window.addEventListener("resize", function () { veDuongNoi(document.getElementById("lo-trinh")); });
+      if (document.fonts) document.fonts.ready.then(function () { veDuongNoi(document.getElementById("lo-trinh")); });
 
       // Đặt vịt vào lộ trình. File js/nhan-vat.js tải hơi chậm (cần thư viện 3D),
       // nên nếu chưa xong thì chờ nó báo "nhan-vat-san-sang".

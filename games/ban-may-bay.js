@@ -136,7 +136,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
 
   function themDich(x, luaChon, lop, soPhim) {
     var bien = soPhim
-      ? '<div class="bien-dap-an"><b>' + soPhim + '</b>' + luaChon.chu + '</div>'
+      ? '<div class="bien-dap-an"><b>' + soPhim + '</b>' + hienPhanSo(luaChon.chu) + '</div>'
       : '<div class="bien-dap-an bien-hoi">?</div>';
     var vat = tc.taoVat("may-bay-dich " + lop, '<div class="than-dich">' + hinhMayBay("dich") + '</div>' + bien);
     var dich = { vat: vat, x: x, xGoc: x, y: -60, soPhim: soPhim, luaChon: luaChon, lech: Math.random() * 6, conSong: true };

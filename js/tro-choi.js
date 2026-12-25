@@ -419,3 +419,19 @@ function amThanh(loai) {
 function vietSo(so) {
   return String(so).replace(".", ",").replace("-", "−");
 }
+
+// ----- Hiện phân số trong đáp án giống sách giáo khoa (tử ở trên, mẫu ở dưới) -----
+// "3/4" → ¾ dạng dọc, "√3/2" → căn 3 trên 2, "(√5 − 2)/9" → (√5 − 2) trên 9.
+// Chữ khác giữ nguyên. Không tải được KaTeX thì trả lại chữ cũ.
+function hienPhanSo(chu) {
+  if (typeof katex === "undefined" || String(chu).indexOf("/") < 0) return chu;
+  // tử số: (…) hoặc √số hoặc số (dấu trừ đứng trước thì để ngoài phân số) ; mẫu số: √số hoặc số
+  return String(chu).replace(/(\([^()]+\)|√?\d+)\/(√?\d+)/g, function (ca, tu, mau) {
+    function sangTex(x) {
+      return x.replace(/^\((.*)\)$/, "$1").replace(/−/g, "-").replace(/√(\d+)/g, "\\sqrt{$1}");
+    }
+    return '<span class="phan-so">' +
+      katex.renderToString("\\dfrac{" + sangTex(tu) + "}{" + sangTex(mau) + "}", { throwOnError: false }) +
+      '</span>';
+  });
+}

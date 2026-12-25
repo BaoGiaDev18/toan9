@@ -72,7 +72,7 @@ function batDauRotNuoc(thongTin, danhSachCau, khung, khiXong) {
       demBinh++;
       var hinh = hinhXao[i];
       var vat = tc.taoVat("binh-nuoc", veBinh(hinh, "binh" + demBinh) +
-        '<div class="nhan-binh"><b>' + (i + 1) + '</b>' + lc.chu + '</div><div class="nuoc-tran"></div>');
+        '<div class="nhan-binh"><b>' + (i + 1) + '</b>' + hienPhanSo(lc.chu) + '</div><div class="nuoc-tran"></div>');
       var binh = { vat: vat, luaChon: lc, hinh: hinh, muc: 0, id: "binh" + demBinh, so: i };
       vat.addEventListener("click", function () { if (!voiTuChay) chon(binh); });
       cacBinh.push(binh);
