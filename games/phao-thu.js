@@ -42,7 +42,7 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
     lopSan: "san-phao",
     canhNen: '<div class="doi-phao"></div>' + (gio ? '<div class="co-gio">🚩 Gió ⬅️</div>' : '') +
              '<svg class="tam-giac-ngam" id="tam-giac-ngam"></svg>',
-    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Bấm vào bia hoặc phím 1–4 để bắn. Di chuột lên bia để ngắm thử.</p>',
+    dieuKhien: '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Bấm vào bia hoặc phím 1–4 để bắn. Di chuột lên bia để ngắm thử.</span><span class="chi-cham">Chạm vào bia để bắn.</span></p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat
@@ -69,7 +69,7 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
     var cacCho = xaoTron([[0.42, 0.55], [0.58, 0.25], [0.74, 0.62], [0.9, 0.3]]).slice(0, luaChon.length);
     luaChon.forEach(function (lc, i) {
       var vat = tc.taoVat("bia", '<div class="hinh-bia">🎯</div><div class="nhan-bia"><b>' + (i + 1) + '</b>' + lc.chu + '</div>');
-      var bia = { vat: vat, x: rong * cacCho[i][0], yGoc: cao * cacCho[i][1], lech: Math.random() * 6,
+      var bia = { vat: vat, x: Math.min(rong * cacCho[i][0], rong - 50), yGoc: cao * cacCho[i][1], lech: Math.random() * 6,
                   luaChon: lc, soPhim: i + 1, conSong: true };
       bia.y = bia.yGoc;
       vat.addEventListener("click", function () { ban(bia); });

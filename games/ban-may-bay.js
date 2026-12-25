@@ -45,7 +45,8 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
 
   var dieuKhien =
     '<form class="buong-lai an" id="buong-lai" autocomplete="off">' +
-      '<input id="o-ban" inputmode="decimal" placeholder="Gõ đáp án..." aria-label="Đáp án">' +
+      '<button class="nut nut-vien nut-doi-dau" id="nut-doi-dau" type="button" aria-label="Đổi dấu âm dương">±</button>' +
+      '<input id="o-ban" inputmode="decimal" placeholder="Đáp án..." aria-label="Đáp án">' +
       '<button class="nut nut-cam" type="submit">🚀 Bắn</button>' +
     '</form>' +
     '<p class="chu-phu goi-y-dieu-khien" id="goi-y"></p>';
@@ -87,6 +88,12 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
 
   // Bắn bằng ô gõ đáp án
   var oBan = document.getElementById("o-ban");
+  // Nút ± : thêm hoặc bỏ dấu trừ (bàn phím số trên điện thoại thường không có dấu trừ)
+  document.getElementById("nut-doi-dau").addEventListener("click", function () {
+    var chu = oBan.value.trim();
+    oBan.value = (chu.charAt(0) === "-" || chu.charAt(0) === "−") ? chu.slice(1) : "-" + chu;
+    oBan.focus();
+  });
   document.getElementById("buong-lai").addEventListener("submit", function (suKien) {
     suKien.preventDefault();
     if (daBan || !tc.dangChoi() || cauNay.kieu !== "nhap") return;
@@ -123,8 +130,8 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
       form.classList.remove("an");
       oBan.value = "";
       oBan.disabled = false;
-      oBan.focus();
-      goiY.textContent = "Gõ đáp án rồi bấm Enter để bắn.";
+      oBan.focus({ preventScroll: true });
+      goiY.innerHTML = "Gõ đáp án rồi bấm <span class=\"chi-phim\">Enter hoặc </span>🚀 Bắn. Số âm thì bấm ±.";
     } else {
       // Mỗi đáp án một máy bay, xếp hàng ngang
       var rong = tc.rong();
@@ -133,7 +140,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
         themDich(x, lc, "", i + 1);
       });
       form.classList.add("an");
-      goiY.textContent = "Bấm vào máy bay mang đáp án đúng, hoặc bấm phím 1 đến " + luaChon.length + ".";
+      goiY.innerHTML = "Chạm vào máy bay mang đáp án đúng<span class=\"chi-phim\">, hoặc bấm phím 1 đến " + luaChon.length + "</span>.";
     }
   }
 
@@ -142,7 +149,7 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
       ? '<div class="bien-dap-an"><b>' + soPhim + '</b>' + luaChon.chu + '</div>'
       : '<div class="bien-dap-an bien-hoi">?</div>';
     var vat = tc.taoVat("may-bay-dich " + lop, '<div class="than-dich">' + hinhMayBay("#6B4E9B", "#3A3036") + '</div>' + bien);
-    var dich = { vat: vat, x: x, xGoc: x, y: -60, luaChon: luaChon, lech: Math.random() * 6, conSong: true };
+    var dich = { vat: vat, x: x, xGoc: x, y: -60, soPhim: soPhim, luaChon: luaChon, lech: Math.random() * 6, conSong: true };
     vat.addEventListener("click", function () {
       if (cauNay.kieu === "chon" && !daBan && tc.dangChoi()) banVao(dich, luaChon.dung, luaChon.chu);
     });
@@ -249,10 +256,14 @@ function batDauBanMayBay(thongTin, danhSachCau, khung, khiXong) {
       } else {
         var yDau = cacDich.length > 1 ? 50 : 80;     // máy bay lớn thì bắt đầu thấp hơn chút cho khỏi bị khuất
         var yMucTieu = yDau + (yVach - yDau) * tienDo;
+        // Sân hẹp (điện thoại): máy bay chẵn bay thấp hơn một chút để biển đáp án không đè lên nhau
+        if (cacDich.length > 1 && tc.rong() < 500 && d.soPhim % 2 === 0) yMucTieu = Math.min(yMucTieu + 55, yVach);
         d.y += (yMucTieu - d.y) * Math.min(1, dt * 3);
         var bienDo = cacDich.length > 1 ? (viTri >= 1 ? 34 : 14) : tc.rong() * (viTri >= 1 ? 0.32 : 0.25);
+        if (cacDich.length > 1 && tc.rong() < 500) bienDo = Math.min(bienDo, 12);
         var nhip = viTri >= 1 ? 1.6 : 0.9;
         d.x = (cacDich.length > 1 ? d.xGoc : tc.rong() / 2) + Math.sin(thoiGian * nhip + d.lech) * bienDo;
+        d.x = Math.max(40, Math.min(tc.rong() - 40, d.x));   // biển đáp án không lọt ra ngoài mép sân
       }
       datViTri(d.vat, d.x, d.y, " rotate(" + Math.cos(thoiGian * 0.9 + d.lech) * 6 + "deg)");
     });

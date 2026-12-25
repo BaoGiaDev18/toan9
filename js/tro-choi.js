@@ -93,11 +93,13 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
     '</div>'
   );
   var nutBatDau = document.getElementById("nut-bat-dau");
-  nutBatDau.focus();
+  nutBatDau.focus({ preventScroll: true });   // không tự cuộn thẻ xuống nút (điện thoại sẽ mất phần chữ phía trên)
   nutBatDau.addEventListener("click", function () {
     amThanh("bam");      // trình duyệt chỉ cho phát âm thanh sau khi người chơi bấm
     anLopPhu();
     cauTiep();
+    // Trên điện thoại: cuộn cho khung game lên đầu màn hình, để thấy cả câu hỏi lẫn sân chơi
+    if (window.innerWidth <= 600) khung.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   requestAnimationFrame(vongLap);
@@ -209,7 +211,7 @@ function taoTroChoi(thongTin, danhSachCau, khung, khiXong, game) {
       '</div>'
     );
     var nut = document.getElementById("nut-choi-tiep");
-    nut.focus();
+    nut.focus({ preventScroll: true });
     nut.addEventListener("click", function () {
       anLopPhu();
       cauTiep();

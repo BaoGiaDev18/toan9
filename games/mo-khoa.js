@@ -43,7 +43,7 @@ function batDauMoKhoa(thongTin, danhSachCau, khung, khiXong) {
                  '<button class="nut nut-cam" id="nut-mo" type="button">🔓 Mở</button>' +
                  (tuQuay ? '' : '<button class="nut nut-vien" id="nut-xoay-phai" type="button">Xoay ⟳</button>') +
                '</div>' +
-               '<p class="chu-phu goi-y-dieu-khien">' + (tuQuay ? 'Phím Enter hoặc Cách (Space) để mở.' : 'Phím ← → để xoay · Enter để mở.') + '</p>',
+               '<p class="chu-phu goi-y-dieu-khien">' + (tuQuay ? '<span class="chi-phim">Phím Enter hoặc Cách (Space) để mở.</span><span class="chi-cham">Bấm 🔓 Mở khi đáp án đúng ở dưới mũi tên.</span>' : '<span class="chi-phim">Phím ← → để xoay · Enter để mở.</span><span class="chi-cham">Chạm vào đáp án hoặc bấm Xoay, rồi bấm 🔓 Mở.</span>') + '</p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat

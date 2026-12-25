@@ -42,7 +42,7 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
     lopSan: "san-pizza",
     canhNen: '<div class="ban-go"></div>',
     dieuKhien: '<button class="nut nut-cam" id="nut-cat" type="button">🔪 Cắt!</button>' +
-               '<p class="chu-phu goi-y-dieu-khien">Phím Cách (Space) hoặc bấm vào bánh để cắt.</p>',
+               '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Phím Cách (Space) hoặc </span>Chạm vào bánh hoặc bấm 🔪 Cắt! để cắt.</p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
     khiCapNhat: capNhat
@@ -58,8 +58,11 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
     if (suKien.key === " " || suKien.key === "Enter") { suKien.preventDefault(); cat(); }
   });
 
-  function banKinh() { return Math.min(150, tc.cao() * 0.38, tc.rong() * 0.3); }
-  function tam() { return { x: tc.rong() * 0.38, y: tc.cao() / 2 }; }
+  // Sân hẹp (điện thoại): khách đứng góc trên bên phải, bánh dịch xuống dưới cho khỏi đè nhau
+  function sanHep() { return tc.rong() < 500; }
+  function banKinh() { return Math.min(150, tc.cao() * (sanHep() ? 0.3 : 0.38), tc.rong() * 0.3); }
+  function tam() { return sanHep() ? { x: tc.rong() * 0.4, y: tc.cao() * 0.6 } : { x: tc.rong() * 0.38, y: tc.cao() / 2 }; }
+  function viTriKhach() { return sanHep() ? { x: tc.rong() - 58, y: tc.cao() * 0.24 } : { x: tc.rong() * 0.82, y: tc.cao() / 2 }; }
 
   function batDauCau(cau, luaChon) {
     daCat = false;
@@ -142,7 +145,7 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
         chu.setAttribute("transform", "rotate(" + (-gocBanh) + " " + chu.getAttribute("x") + " " + chu.getAttribute("y") + ")");
       });
     }
-    datViTri(khach, tc.rong() * 0.82, tc.cao() / 2);
+    datViTri(khach, viTriKhach().x, viTriKhach().y);
 
     if (tc.dangChoi() && !daCat) {
       gocDao += chieu * tocDo * dt;
@@ -188,8 +191,8 @@ function batDauTiemPizza(thongTin, danhSachCau, khung, khiXong) {
     if (m.luaChon.dung) {
       document.getElementById("mat-khach").textContent = "😋";
       document.getElementById("loi-khach").textContent = "Ngon tuyệt! Đúng miếng tôi cần!";
-      tc.no(tc.rong() * 0.82, tc.cao() / 2, "#F5B83D", 1.2);
-      tc.chuBay(tc.rong() * 0.82, tc.cao() / 2 - 70, "❤️❤️❤️", "");
+      tc.no(viTriKhach().x, viTriKhach().y, "#F5B83D", 1.2);
+      tc.chuBay(viTriKhach().x, viTriKhach().y - 70, "❤️❤️❤️", "");
       tc.traLoi(true);
     } else {
       document.getElementById("mat-khach").textContent = "😠";

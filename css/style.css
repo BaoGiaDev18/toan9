@@ -731,13 +731,14 @@ a  { color: var(--xanh-dam); font-weight: 500; }
 /* Lớp phủ: màn hình bắt đầu, thẻ lời giải */
 .lop-phu {
   position: absolute; inset: 0; z-index: 20; display: none;
-  align-items: center; justify-content: center; padding: var(--cach-4);
+  align-items: flex-start; justify-content: center; padding: var(--cach-4);
   background: rgba(60, 35, 45, 0.35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
 }
 .lop-phu.hien { display: flex; }
 .the-phu {
   background: rgba(255, 255, 255, 0.85); border: 1px solid #fff; border-radius: var(--bo-lon);
   padding: var(--cach-5); max-width: 520px; max-height: 100%; overflow: auto; text-align: center;
+  margin: auto;   /* căn giữa; nếu thẻ dài hơn sân thì bắt đầu từ trên và cuộn được */
   box-shadow: 0 20px 40px rgba(60, 30, 40, 0.3); animation: nay-vao 0.45s cubic-bezier(.3, 1.6, .5, 1);
 }
 .the-phu h3 { margin: 0 0 var(--cach-2); }
@@ -1132,4 +1133,51 @@ a  { color: var(--xanh-dam); font-weight: 500; }
   .tb3 { right: 0; top: 16px; }
   .tb4 { display: none; }
   .tb5 { left: 0; top: 240px; }
+}
+
+/* ================= SỬA BỐ CỤC ĐIỆN THOẠI (2026-12-25) ================= */
+/* Gợi ý điều khiển: máy có bàn phím/chuột thấy .chi-phim, điện thoại cảm ứng thấy .chi-cham */
+.chi-cham { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .chi-phim { display: none; }
+  .chi-cham { display: inline; }
+}
+/* Nút đổi dấu âm/dương cạnh ô gõ đáp án (bàn phím số của điện thoại thường không có dấu trừ) */
+.nut-doi-dau { padding: 8px 14px; font-size: 1.2rem; }
+
+@media (max-width: 600px) {
+  /* Đầu trang gọn: hàng 1 là logo + nút + huy hiệu, hàng 2 là thanh XP mỏng */
+  .dau-trang { padding: var(--cach-3) var(--cach-3) 0; }
+  .dau-trang .khung { gap: 6px var(--cach-2); padding: var(--cach-2) var(--cach-3); }
+  .logo { font-size: 1.15rem; }
+  .dau-trang .huy-hieu { padding: 2px 7px; font-size: 0.8rem; }
+  .dau-trang .nut { padding: 4px 10px !important; font-size: 0.85rem !important; }
+  .xp-nho { min-width: 0; font-size: 0.8rem; }
+  .xp-nho .thanh { height: 8px; }
+
+  /* Trang chơi: bớt khoảng trống để câu hỏi + sân chơi + nút nằm gọn trong một màn hình */
+  .man-choi.man-hanh-dong { padding: var(--cach-3); gap: var(--cach-2); margin-top: var(--cach-3) !important; }
+  .man-choi .tren { gap: var(--cach-2); }
+  .hud { gap: var(--cach-2); }
+  .bang-cau-hoi { padding: var(--cach-2) var(--cach-3); gap: var(--cach-2); }
+  .bang-cau-hoi .noi-dung-cau { font-size: 1rem; text-align: center; }
+  .bang-cau-hoi .hinh-svg { max-height: 135px; }
+  .san-choi { height: clamp(270px, 46vh, 360px); }
+
+  /* Nút điều khiển nằm chung một hàng, không giãn hết chiều ngang */
+  .dieu-khien .hang-nut { flex-wrap: nowrap; gap: var(--cach-2); }
+  .dieu-khien .hang-nut .nut { flex: 1 1 0; width: auto; padding: 10px 6px; white-space: nowrap; }
+  .buong-lai .nut { width: auto; padding: 10px 16px; }
+  .buong-lai input { width: 0; flex: 1; min-width: 90px; }
+  .goi-y-dieu-khien { font-size: 0.8rem; }
+  .the-phu { padding: var(--cach-4); font-size: 0.92rem; line-height: 1.5; }
+  .the-phu .bieu-tuong-to { font-size: 2.4rem; }
+
+  /* Chữ trên cổng (game vịt) và biển máy bay không bị gãy dòng / đè nhau */
+  .cong { white-space: nowrap; }
+  .bien-dap-an { white-space: normal; max-width: 76px; font-size: 0.8rem; text-align: center; line-height: 1.25; }
+  .bien-dap-an b { margin-right: 3px; }
+  .may-bay-dich .than-dich { width: 50px; height: 50px; }
+  .loi-khach { font-size: 0.75rem; padding: 4px 8px; }
+  .dia-khach { font-size: 1.8rem; }
 }

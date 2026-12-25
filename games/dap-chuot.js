@@ -45,7 +45,7 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
     huongDan: "Chuột chũi giơ biển đáp án rồi thụt xuống rất nhanh. " +
               "Tính xác suất trước, rồi <b>đập con chuột mang đáp án đúng</b>. Mỗi câu chỉ được đập một lần!",
     lopSan: "san-co",
-    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Bấm vào chuột để đập, hoặc phím 1–6 (theo số trên hang).</p>',
+    dieuKhien: '<p class="chu-phu goi-y-dieu-khien">Chạm vào chuột để đập<span class="chi-phim">, hoặc phím 1–6 (theo số trên hang)</span>.</p>',
     giayMoiCau: 75,
     veHinhCau: function (cau) { return veDoVatXacSuat(cau.hinh); },
     khiBatDauCau: batDauCau,
@@ -96,7 +96,7 @@ function batDauDapChuot(thongTin, danhSachCau, khung, khiXong) {
     cacHang.forEach(function (h, i) {
       var cot = i % 3, hang = Math.floor(i / 3);
       h.x = rong * (cot + 0.5) / 3;
-      h.y = cao * (hang === 0 ? 0.36 : 0.8);
+      h.y = hang === 0 ? cao * 0.36 : Math.min(cao * 0.8, cao - 78);   // hàng dưới không lọt khỏi đáy sân
       datViTri(h.vat, h.x, h.y);
     });
 
