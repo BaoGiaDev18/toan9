@@ -1,6 +1,6 @@
 # Toán 9+ (code web)
 
-Web học Toán 9 qua minigame. HTML, CSS, JavaScript thuần, chưa cần Firebase (điểm lưu tạm trong `localStorage` của trình duyệt).
+Web học Toán 9 qua minigame. HTML, CSS, JavaScript thuần. Điểm lưu trong `localStorage`; khi đã đăng nhập thì có thêm bản sao trên Firebase Firestore (xem **HUONG-DAN-FIREBASE.md** để bật đăng nhập và bảng xếp hạng).
 
 ## Cách mở bằng Live Server
 
@@ -28,6 +28,8 @@ Lưu ý:
 ```
 web/
 ├── index.html, chapters.html, game.html
+├── login.html, profile.html, leaderboard.html   đăng nhập, trang cá nhân, bảng xếp hạng
+├── firestore.rules          luật bảo vệ dữ liệu, dán vào Firebase console
 ├── css/style.css            màu, chữ, nút, kính mờ (phong cách "Kính hoàng hôn")
 ├── img/nen-nui.svg          ảnh nền núi low-poly hoàng hôn
 ├── data/
@@ -35,6 +37,8 @@ web/
 │   └── questions/lop9.js    câu hỏi của cả 10 chương (46 màn, 232 câu)
 ├── js/
 │   ├── tien-do.js           đọc/ghi điểm, sao, mở khóa màn (localStorage)
+│   ├── firebase-config.js   cấu hình Firebase (để trống = chưa bật tài khoản)
+│   ├── tai-khoan.js         đăng nhập, gộp và gửi điểm lên Firestore, lấy bảng xếp hạng
 │   ├── giao-dien.js         vẽ đầu trang, thẻ chương, hàm dùng chung cho game
 │   ├── tro-choi.js          khung chung cho MỌI game: đồng hồ, điểm, combo, bảng câu hỏi, sân chơi,
 │   │                        nút Bắt đầu, thẻ lời giải, vụ nổ, âm thanh

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng xếp hạng · Toán 9+</title>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+</head>
+<body>
+
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+
+    <!-- Hiện khi chưa điền js/firebase-config.js (hoặc không có mạng) -->
+    <section class="the the-hep an" id="khu-chua-cai">
+      <h2>Chưa bật tài khoản</h2>
+      <p>Web chưa nối với Firebase (hoặc máy đang mất mạng), nên chưa đăng nhập được. Điểm của bạn vẫn được lưu trên máy này.</p>
+      <a class="nut nut-cam" href="index.html">Về trang chủ</a>
+    </section>
+
+    <section class="an" id="khu-bang">
+      <p class="nhan">Tất cả người chơi</p>
+      <h1>Bảng xếp hạng</h1>
+      <p class="chu-phu">10 bạn có tổng điểm cao nhất. Tổng điểm = cộng điểm cao nhất của mọi màn.</p>
+
+      <div class="the bang-xep-hang">
+        <div id="danh-sach-hang"><p class="chu-phu">Đang tải…</p></div>
+      </div>
+
+      <!-- Dòng nhắc ở dưới: mời đăng nhập, hoặc cho biết điểm của mình -->
+      <div class="the the-nhac" id="nhac-cua-toi"></div>
+    </section>
+
+  </main>
+
+  <script src="data/curriculum.js?v=20261227a"></script>
+  <!-- Firebase: đăng nhập + lưu điểm online -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=20261227a"></script>
+  <script src="js/tien-do.js?v=20261227a"></script>
+  <script src="js/tai-khoan.js?v=20261227a"></script>
+  <script src="js/giao-dien.js?v=20261227a"></script>
+  <script>
+    veDauTrang();
+
+    var SO_NGUOI = 10;
+    var danhSach = null;   // lưu lại để vẽ lại khi biết ai đang đăng nhập
+
+    if (!coFirebase) {
+      document.getElementById("khu-chua-cai").classList.remove("an");
+    } else {
+      document.getElementById("khu-bang").classList.remove("an");
+      layBangXepHang(SO_NGUOI).then(function (ketQua) {
+        danhSach = ketQua;
+        veBang();
+      }).catch(function (loi) {
+        console.log(loi);
+        document.getElementById("danh-sach-hang").innerHTML =
+          '<p class="bao-loi">Không tải được bảng xếp hạng. Kiểm tra mạng rồi tải lại trang nhé.</p>';
+      });
+      document.addEventListener("tai-khoan-doi", veBang);
+    }
+
+    function veBang() {
+      var uidCuaToi = nguoiDung ? nguoiDung.uid : "";
+      var coToi = false;
+
+      if (danhSach) {
+        var html = "";
+        if (danhSach.length === 0) html = '<p class="chu-phu">Chưa có ai trên bảng. Hãy là người đầu tiên!</p>';
+        danhSach.forEach(function (nguoi, i) {
+          var huyChuong = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
+          var laToi = nguoi.uid === uidCuaToi;
+          if (laToi) coToi = true;
+          html +=
+            '<div class="hang' + (i === 0 ? ' top1' : '') + (laToi ? ' cua-toi' : '') + '">' +
+              '<span class="thu-hang">' + huyChuong + '</span>' +
+              '<span class="ten">' + thoatHtml(nguoi.tenHienThi || "Học sinh") + (laToi ? ' <small>(bạn)</small>' : '') +
+                '<small class="chu-phu"> · Cấp ' + tinhCap(nguoi.tongDiem || 0) + ' · ⭐ ' + (nguoi.tongSao || 0) + '</small></span>' +
+              '<span class="diem">' + (nguoi.tongDiem || 0) + '</span>' +
+            '</div>';
+        });
+        document.getElementById("danh-sach-hang").innerHTML = html;
+      }
+
+      // Dòng nhắc
+      var nhac = document.getElementById("nhac-cua-toi");
+      if (!daBietTaiKhoan) {
+        nhac.innerHTML = "";
+      } else if (!nguoiDung) {
+        nhac.innerHTML = '<span>Bạn đang có <b>' + tinhTongDiem() + '</b> điểm trên máy này. Đăng nhập để có tên trên bảng.</span>' +
+                         '<a class="nut nut-cam nut-nho" href="login.html">Đăng nhập</a>';
+      } else if (coToi) {
+        nhac.innerHTML = '<span>🎉 Bạn đang ở trong top ' + SO_NGUOI + '. Giữ vững nhé!</span>';
+      } else if (danhSach) {
+        var cuoi = danhSach.length >= SO_NGUOI ? danhSach[danhSach.length - 1].tongDiem : 0;
+        var canThem = Math.max(0, cuoi - tinhTongDiem() + 10);
+        nhac.innerHTML = '<span>Bạn có <b>' + tinhTongDiem() + '</b> điểm' +
+                         (canThem > 0 ? ', cần thêm khoảng <b>' + canThem + '</b> điểm để vào top ' + SO_NGUOI : '') + '.</span>' +
+                         '<a class="nut nut-cam nut-nho" href="chapters.html">Chơi tiếp ▶</a>';
+      }
+    }
+  </script>
+</body>
+</html>

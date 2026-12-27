@@ -1,6 +1,6 @@
 // =========================================================
 // TIẾN ĐỘ HỌC SINH (lưu tạm trong localStorage của trình duyệt)
-// Sau này có Firebase thì chỉ cần sửa 2 hàm docTienDo() và luuTienDo().
+// Khi đã đăng nhập, js/tai-khoan.js gửi thêm một bản sao lên Firestore.
 //
 // Dữ liệu lưu có dạng:
 // {
@@ -45,10 +45,12 @@ function ghiKetQua(idMan, diem, sao) {
     daQua: cu.daQua || sao >= 1
   };
   luuTienDo(tienDo);
+  // Đã đăng nhập thì gửi điểm lên Firestore (hàm này ở js/tai-khoan.js)
+  if (typeof guiTienDoLenMay === "function") guiTienDoLenMay();
   return tangThem;
 }
 
-// Tổng điểm = cộng điểm cao nhất của mọi màn (sau này đẩy lên Firestore là tongDiem)
+// Tổng điểm = cộng điểm cao nhất của mọi màn (trên Firestore là tongDiem)
 function tinhTongDiem() {
   var tienDo = docTienDo();
   var tong = 0;

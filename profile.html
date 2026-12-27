@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trang cá nhân · Toán 9+</title>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+</head>
+<body>
+
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+
+    <!-- Hiện khi chưa điền js/firebase-config.js (hoặc không có mạng) -->
+    <section class="the the-hep an" id="khu-chua-cai">
+      <h2>Chưa bật tài khoản</h2>
+      <p>Web chưa nối với Firebase (hoặc máy đang mất mạng), nên chưa đăng nhập được. Điểm của bạn vẫn được lưu trên máy này.</p>
+      <a class="nut nut-cam" href="index.html">Về trang chủ</a>
+    </section>
+
+    <section class="an" id="khu-ho-so">
+      <div class="the dau-ho-so">
+        <div class="anh-dai-dien" id="anh-dai-dien" aria-hidden="true">🦆</div>
+        <div class="ten-ho-so">
+          <p class="nhan">Trang cá nhân</p>
+          <h1 id="ten-hien-thi">…</h1>
+          <p class="chu-phu" id="email"></p>
+        </div>
+        <button class="nut nut-vien nut-nho" id="nut-dang-xuat" type="button">Đăng xuất</button>
+      </div>
+
+      <form class="the form-doi-ten" id="form-doi-ten">
+        <label for="nhap-ten">Tên hiện trên bảng xếp hạng</label>
+        <div class="hang-nhap">
+          <input type="text" id="nhap-ten" maxlength="30" required>
+          <button class="nut nut-cam nut-nho" type="submit">Lưu tên</button>
+        </div>
+        <p class="chu-phu" id="bao-doi-ten" aria-live="polite"></p>
+      </form>
+
+      <div class="luoi-thong-ke">
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🏆</span>
+          <span class="chu-phu">Tổng điểm</span>
+          <span class="so-lon" style="color: var(--cam-dam)" id="hs-diem">0</span>
+          <span class="chu-phu" id="hs-cap">Cấp 1</span>
+        </div>
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🌟</span>
+          <span class="chu-phu">Sao đã gom</span>
+          <span class="so-lon" style="color: #8A5A00" id="hs-sao">⭐ 0</span>
+        </div>
+        <div class="the o-thong-ke">
+          <span class="icon-noi" aria-hidden="true">🏁</span>
+          <span class="chu-phu">Màn đã qua</span>
+          <span class="so-lon" style="color: var(--la)" id="hs-man">0/46</span>
+        </div>
+      </div>
+
+      <section class="muc">
+        <p class="nhan">Từng chương</p>
+        <h2>Màn đã qua</h2>
+        <div class="the" id="bang-chuong"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <script src="data/curriculum.js?v=20261227a"></script>
+  <!-- Firebase: đăng nhập + lưu điểm online -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=20261227a"></script>
+  <script src="js/tien-do.js?v=20261227a"></script>
+  <script src="js/tai-khoan.js?v=20261227a"></script>
+  <script src="js/giao-dien.js?v=20261227a"></script>
+  <script>
+    veDauTrang();
+
+    if (!coFirebase) {
+      document.getElementById("khu-chua-cai").classList.remove("an");
+    }
+
+    document.addEventListener("tai-khoan-doi", function () {
+      if (!nguoiDung) { location.href = "login.html"; return; }   // chưa đăng nhập thì sang trang đăng nhập
+      document.getElementById("khu-ho-so").classList.remove("an");
+      veHoSo();
+    });
+    document.addEventListener("tien-do-doi", veHoSo);
+
+    function veHoSo() {
+      document.getElementById("ten-hien-thi").textContent = tenNguoiDung;
+      document.getElementById("email").textContent = nguoiDung.email || "";
+      var o = document.getElementById("nhap-ten");
+      if (document.activeElement !== o) o.value = tenNguoiDung;
+      if (nguoiDung.photoURL) {
+        var anh = document.createElement("img");
+        anh.src = nguoiDung.photoURL;
+        anh.alt = "";
+        anh.referrerPolicy = "no-referrer";
+        var khung = document.getElementById("anh-dai-dien");
+        khung.textContent = "";
+        khung.appendChild(anh);
+      }
+
+      var tongDiem = tinhTongDiem();
+      document.getElementById("hs-diem").textContent = tongDiem;
+      document.getElementById("hs-cap").textContent = "Cấp " + tinhCap(tongDiem);
+      document.getElementById("hs-sao").textContent = "⭐ " + tinhTongSao();
+
+      // Bảng từng chương: tên chương, số màn đã qua, thanh tiến độ
+      var tongMan = 0, tongQua = 0, html = "";
+      layLop().chuong.forEach(function (chuong) {
+        var qua = demManDaQua(chuong);
+        tongMan += chuong.man.length;
+        tongQua += qua;
+        html +=
+          '<a class="dong-chuong" href="chapters.html?chuong=' + chuong.id + '" style="--mau: var(--c' + chuong.so + ')">' +
+            '<span class="bieu-tuong">' + chuong.bieuTuong + '</span>' +
+            '<span class="ten-chuong-nho">Chương ' + chuong.so + '. ' + chuong.ten + '</span>' +
+            '<span class="thanh"><span class="thanh-day" style="width: ' + (qua / chuong.man.length * 100) + '%"></span></span>' +
+            '<span class="so">' + qua + '/' + chuong.man.length + '</span>' +
+          '</a>';
+      });
+      document.getElementById("bang-chuong").innerHTML = html;
+      document.getElementById("hs-man").textContent = tongQua + "/" + tongMan;
+    }
+
+    document.getElementById("form-doi-ten").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ten = document.getElementById("nhap-ten").value.trim();
+      if (!ten) return;
+      doiTen(ten).then(function () {
+        document.getElementById("bao-doi-ten").textContent = "✅ Đã lưu tên mới.";
+      });
+    });
+
+    document.getElementById("nut-dang-xuat").addEventListener("click", function () {
+      dangXuat();
+    });
+  </script>
+</body>
+</html>
