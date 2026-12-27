@@ -9,10 +9,10 @@
 // =========================================================
 
 var CAU_HINH_FIREBASE = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyB6g4glGfukpG0RsgkXlr9Awh3ihxVAEN4",
+  authDomain: "toan9-44e8c.firebaseapp.com",
+  projectId: "toan9-44e8c",
+  storageBucket: "toan9-44e8c.firebasestorage.app",
+  messagingSenderId: "6389716293",
+  appId: "1:6389716293:web:eb2ea8f03dcc041ab15a2c"
 };
