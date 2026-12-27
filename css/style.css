@@ -1300,3 +1300,72 @@ a  { color: var(--xanh-dam); font-weight: 500; }
 }
 /* Tên màn có nền kính nhỏ để đường nối chạy phía sau không đè lên chữ */
 .lo-trinh .ten-man { background: rgba(255, 255, 255, 0.72); padding: 2px 10px; border-radius: 999px; }
+
+/* =========================================================
+   TÀI KHOẢN: đăng nhập, trang cá nhân, bảng xếp hạng
+   (login.html, profile.html, leaderboard.html)
+   ========================================================= */
+.nut-tai-khoan { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.the-hep { max-width: 460px; margin: var(--cach-5) auto 0; display: flex; flex-direction: column; gap: var(--cach-3); }
+.the-hep h1, .the-hep h2, .the-hep p { margin-bottom: 0; }
+.nut-rong { width: 100%; }
+
+/* Chữ G tròn trên nút Google */
+.chu-g {
+  width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: #fff; color: #4285F4; font-weight: 800; font-size: 0.95rem;
+}
+
+/* Đường kẻ có chữ ở giữa: ──── hoặc dùng email ──── */
+.duong-ke { display: flex; align-items: center; gap: var(--cach-3); color: var(--chu-phu); font-size: 0.9rem; }
+.duong-ke::before, .duong-ke::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.9); }
+
+/* Ô nhập chữ dùng chung */
+.form-tai-khoan { display: flex; flex-direction: column; gap: var(--cach-3); }
+.form-tai-khoan label, .form-doi-ten label { display: flex; flex-direction: column; gap: var(--cach-1); font-weight: 600; font-size: 0.95rem; }
+.form-tai-khoan input, .form-doi-ten input {
+  padding: 12px 14px; font: inherit; font-weight: 400; color: var(--chu);
+  background: var(--kinh-dam); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: var(--bo-nho);
+  box-shadow: inset 0 2px 4px rgba(100, 60, 50, 0.08);
+}
+.form-tai-khoan input:focus, .form-doi-ten input:focus { outline: none; border-color: var(--cam); box-shadow: 0 0 0 3px var(--cam-nhat); }
+.bao-loi { color: var(--do); font-weight: 600; min-height: 1.2em; margin: 0; }
+.doi-che-do { text-align: center; }
+/* Nút trông như đường link */
+.nut-chu { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: var(--xanh-dam); cursor: pointer; text-decoration: underline; }
+
+/* Bảng xếp hạng */
+.bang-xep-hang { margin-top: var(--cach-4); }
+.hang .ten small { font-weight: 400; }
+.the-nhac { margin-top: var(--cach-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cach-3); }
+.the-nhac:empty { display: none; }
+
+/* Trang cá nhân */
+.dau-ho-so { display: flex; align-items: center; gap: var(--cach-4); flex-wrap: wrap; }
+.dau-ho-so h1 { margin: 0; word-break: break-word; }
+.dau-ho-so p { margin: 0; }
+.ten-ho-so { flex: 1; min-width: 180px; }
+.anh-dai-dien {
+  width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; overflow: hidden;
+  background: var(--kinh-dam); border: 2px solid #fff; box-shadow: var(--bong-kinh);
+}
+.anh-dai-dien img { width: 100%; height: 100%; object-fit: cover; }
+.form-doi-ten { margin-top: var(--cach-4); }
+.form-doi-ten p { margin: var(--cach-2) 0 0; }
+.hang-nhap { display: flex; gap: var(--cach-3); margin-top: var(--cach-2); }
+.hang-nhap input { flex: 1; min-width: 0; }
+.dong-chuong {
+  display: grid; grid-template-columns: 46px 1fr 120px 44px; align-items: center; gap: var(--cach-3);
+  padding: var(--cach-2) 0; color: var(--chu); text-decoration: none;
+}
+.dong-chuong + .dong-chuong { border-top: 1px solid rgba(255, 255, 255, 0.7); }
+.dong-chuong .thanh-day { display: block; height: 100%; }
+.dong-chuong .thanh { display: block; }
+.dong-chuong .so { text-align: right; }
+
+@media (max-width: 600px) {
+  .an-tren-dt { display: none; }
+  .dong-chuong { grid-template-columns: 46px 1fr 44px; }
+  .dong-chuong .thanh { grid-column: 2 / 4; grid-row: 2; }
+  .hang-nhap { flex-direction: column; }
+}

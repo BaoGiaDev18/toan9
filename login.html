@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · Toán 9+</title>
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
+</head>
+<body>
+
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="khung">
+
+    <!-- Hiện khi chưa điền js/firebase-config.js (hoặc không có mạng) -->
+    <section class="the the-hep an" id="khu-chua-cai">
+      <h2>Chưa bật tài khoản</h2>
+      <p>Web chưa nối với Firebase (hoặc máy đang mất mạng), nên chưa đăng nhập được. Điểm của bạn vẫn được lưu trên máy này.</p>
+      <a class="nut nut-cam" href="index.html">Về trang chủ</a>
+    </section>
+
+    <section class="the the-hep an" id="khu-dang-nhap">
+      <p class="nhan">Tài khoản</p>
+      <h1 id="tieu-de-form">Đăng nhập</h1>
+      <p class="chu-phu">Đăng nhập để giữ điểm khi đổi máy và có tên trên bảng xếp hạng. Điểm bạn đã chơi trên máy này sẽ được chuyển vào tài khoản.</p>
+
+      <button class="nut nut-vien nut-rong" id="nut-google" type="button">
+        <span class="chu-g" aria-hidden="true">G</span> Đăng nhập bằng Google
+      </button>
+
+      <p class="duong-ke"><span>hoặc dùng email</span></p>
+
+      <form class="form-tai-khoan" id="form-email">
+        <label class="an" id="o-ten">Tên hiện trên bảng xếp hạng
+          <input type="text" id="nhap-ten" maxlength="30" autocomplete="nickname" placeholder="Ví dụ: Bảo 9A1">
+        </label>
+        <label>Email
+          <input type="email" id="nhap-email" autocomplete="email" required placeholder="ban@gmail.com">
+        </label>
+        <label>Mật khẩu
+          <input type="password" id="nhap-mat-khau" autocomplete="current-password" required minlength="6" placeholder="Ít nhất 6 ký tự">
+        </label>
+        <p class="bao-loi" id="bao-loi" aria-live="polite"></p>
+        <button class="nut nut-cam nut-rong" id="nut-gui" type="submit">Đăng nhập</button>
+      </form>
+
+      <p class="chu-phu doi-che-do">
+        <span id="chu-doi">Chưa có tài khoản?</span>
+        <button class="nut-chu" id="nut-doi-che-do" type="button">Tạo tài khoản mới</button>
+      </p>
+    </section>
+
+  </main>
+
+  <script src="data/curriculum.js?v=20261227a"></script>
+  <!-- Firebase: đăng nhập + lưu điểm online -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=20261227a"></script>
+  <script src="js/tien-do.js?v=20261227a"></script>
+  <script src="js/tai-khoan.js?v=20261227a"></script>
+  <script src="js/giao-dien.js?v=20261227a"></script>
+  <script>
+    veDauTrang();
+
+    var dangKy = false;   // false = đang ở chế độ Đăng nhập, true = Đăng ký
+    var baoLoi = document.getElementById("bao-loi");
+
+    if (!coFirebase) {
+      document.getElementById("khu-chua-cai").classList.remove("an");
+    } else {
+      document.getElementById("khu-dang-nhap").classList.remove("an");
+    }
+
+    // Đăng nhập xong (hoặc đã đăng nhập từ trước) thì sang trang cá nhân
+    document.addEventListener("tai-khoan-doi", function () {
+      if (nguoiDung) location.href = "profile.html";
+    });
+
+    // Đổi qua lại giữa Đăng nhập và Tạo tài khoản
+    document.getElementById("nut-doi-che-do").addEventListener("click", function () {
+      dangKy = !dangKy;
+      document.getElementById("o-ten").classList.toggle("an", !dangKy);
+      document.getElementById("nhap-ten").required = dangKy;
+      document.getElementById("nhap-mat-khau").autocomplete = dangKy ? "new-password" : "current-password";
+      document.getElementById("tieu-de-form").textContent = dangKy ? "Tạo tài khoản" : "Đăng nhập";
+      document.getElementById("nut-gui").textContent = dangKy ? "Tạo tài khoản" : "Đăng nhập";
+      document.getElementById("chu-doi").textContent = dangKy ? "Đã có tài khoản?" : "Chưa có tài khoản?";
+      this.textContent = dangKy ? "Đăng nhập" : "Tạo tài khoản mới";
+      baoLoi.textContent = "";
+    });
+
+    document.getElementById("nut-google").addEventListener("click", function () {
+      baoLoi.textContent = "";
+      dangNhapGoogle().catch(hienLoi);
+    });
+
+    document.getElementById("form-email").addEventListener("submit", function (e) {
+      e.preventDefault();   // không cho form tải lại trang
+      var ten = document.getElementById("nhap-ten").value.trim();
+      var email = document.getElementById("nhap-email").value.trim();
+      var matKhau = document.getElementById("nhap-mat-khau").value;
+      var nut = document.getElementById("nut-gui");
+      baoLoi.textContent = "";
+      nut.disabled = true;
+
+      var viec = dangKy ? dangKyEmail(ten, email, matKhau) : dangNhapEmail(email, matKhau);
+      viec.catch(function (loi) {
+        hienLoi(loi);
+        nut.disabled = false;
+      });
+    });
+
+    function hienLoi(loi) {
+      baoLoi.textContent = dichLoi(loi);
+    }
+  </script>
+</body>
+</html>

@@ -15,13 +15,34 @@ function veDauTrang() {
     '<div class="khung">' +
       '<a class="logo" href="index.html">Toán<span>9</span>+</a>' +
       '<a class="nut nut-vien" href="chapters.html" style="padding: 6px 14px; font-size: 1rem">Chương</a>' +
+      '<a class="nut nut-vien" href="leaderboard.html" style="padding: 6px 14px; font-size: 1rem" title="Bảng xếp hạng">🏆<span class="an-tren-dt"> Xếp hạng</span></a>' +
       '<span class="huy-hieu huy-hieu-sao" title="Tổng số sao">⭐ ' + tinhTongSao() + '</span>' +
       '<span class="huy-hieu huy-hieu-cap">Cấp ' + cap + '</span>' +
       '<div class="xp-nho thanh-xp" title="Điểm để lên cấp ' + (cap + 1) + '">' +
         '<div class="thanh"><div class="thanh-day" style="width: ' + phanTram + '%"></div></div>' +
         '<span class="so">' + diemTrongCap + '/' + DIEM_MOI_CAP + '</span>' +
       '</div>' +
+      taoNutTaiKhoan() +
     '</div>';
+}
+
+// Nút tài khoản ở đầu trang: "Đăng nhập", hoặc tên người đang đăng nhập (bấm để xem trang cá nhân)
+function taoNutTaiKhoan() {
+  if (typeof coFirebase === "undefined" || !coFirebase) return "";   // chưa cài Firebase thì không hiện
+  if (!daBietTaiKhoan) return '<span class="nut-tai-khoan chu-phu">…</span>';
+  if (nguoiDung) {
+    return '<a class="nut nut-vien nut-tai-khoan" href="profile.html" title="Trang cá nhân">👤 ' +
+             thoatHtml(tenNguoiDung) + '</a>';
+  }
+  return '<a class="nut nut-cam nut-tai-khoan" href="login.html">Đăng nhập</a>';
+}
+
+// Tên do người dùng tự gõ, nên phải "thoát" các ký tự đặc biệt trước khi đưa vào HTML
+// (nếu không, ai đó đặt tên là <script>... thì trang sẽ chạy code đó)
+function thoatHtml(chu) {
+  return String(chu)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 // Tạo HTML cho một thẻ chương (dùng ở trang chủ và trang chọn chương)

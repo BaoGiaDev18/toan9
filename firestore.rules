@@ -1,0 +1,32 @@
+// Luật bảo vệ dữ liệu Firestore cho Toán 9+.
+// Dán toàn bộ file này vào Firebase console → Firestore Database → Rules → Publish.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mỗi học sinh có một tài liệu users/{uid}
+    match /users/{uid} {
+      // Ai cũng xem được (để hiện bảng xếp hạng). Trong đó chỉ có tên và điểm, không có email.
+      allow read: if true;
+
+      // Chỉ chính chủ (đã đăng nhập, đúng uid) mới được tạo/sửa tài liệu của mình,
+      // và dữ liệu phải đúng dạng.
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && duLieuHopLe(request.resource.data);
+
+      // Không ai được xóa từ web
+      allow delete: if false;
+    }
+
+    function duLieuHopLe(d) {
+      return d.keys().hasOnly(['tenHienThi', 'tongDiem', 'tongSao', 'soManQua', 'tienDo', 'capNhat'])
+        && d.tenHienThi is string && d.tenHienThi.size() >= 1 && d.tenHienThi.size() <= 30
+        && d.tongDiem is int && d.tongDiem >= 0 && d.tongDiem <= 10000
+        && d.tongSao is int && d.tongSao >= 0 && d.tongSao <= 1000
+        && d.soManQua is int && d.soManQua >= 0 && d.soManQua <= 500
+        && d.tienDo is map
+        && d.capNhat == request.time;
+    }
+  }
+}
