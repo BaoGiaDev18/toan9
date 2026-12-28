@@ -17,7 +17,9 @@ function bat(cong) {
     if (duongDan.endsWith("/")) duongDan += "index.html";
     var file = path.join(GOC, duongDan);
     if (!file.startsWith(GOC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      traLoi.writeHead(404); traLoi.end("Không có: " + duongDan); return;
+      // Giống GitHub Pages: địa chỉ không có thật thì trả về trang 404.html
+      traLoi.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      traLoi.end(fs.readFileSync(path.join(GOC, "404.html"))); return;
     }
     traLoi.writeHead(200, { "Content-Type": KIEU[path.extname(file)] || "application/octet-stream" });
     fs.createReadStream(file).pipe(traLoi);

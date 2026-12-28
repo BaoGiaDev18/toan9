@@ -41,7 +41,8 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
     tinhNangMoi: tinhNang,
     lopSan: "san-phao",
     canhNen: '<div class="doi-phao"></div>' + (gio ? '<div class="co-gio">🚩 Gió ⬅️</div>' : '') +
-             '<svg class="tam-giac-ngam" id="tam-giac-ngam"></svg>',
+             '<svg class="tam-giac-ngam" id="tam-giac-ngam"></svg>' +
+             '<svg class="tam-giac-ngam nhan-ngam" id="nhan-ngam"></svg>',   // lớp chữ riêng, nằm TRÊN bia để không bị che
     dieuKhien: '<p class="chu-phu goi-y-dieu-khien"><span class="chi-phim">Bấm vào bia hoặc phím 1–4 để bắn. Di chuột lên bia để ngắm thử.</span><span class="chi-cham">Chạm vào bia để bắn.</span></p>',
     giayMoiCau: 75,
     khiBatDauCau: batDauCau,
@@ -49,7 +50,8 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
   });
 
   var phao = tc.taoVat("khau-phao", '<div class="nong-phao" id="nong-phao">' + anh3D("phao_a") + '</div>');
-  var svgNgam = document.getElementById("tam-giac-ngam");
+  var svgNgam = document.getElementById("tam-giac-ngam");   // tam giác (nằm dưới bia)
+  var svgNhan = document.getElementById("nhan-ngam");       // chữ α, cạnh kề, cạnh đối (nằm trên bia)
 
   tc.ganPhim(function (suKien) {
     var so = Number(suKien.key);
@@ -141,15 +143,17 @@ function batDauPhaoThu(thongTin, danhSachCau, khung, khiXong) {
   // Tam giác vuông ngắm bắn: miệng pháo → chân bia → bia
   function veTamGiac() {
     var b = biaDangNgam;
-    if (!b || !b.conSong) { svgNgam.innerHTML = ""; return; }
+    if (!b || !b.conSong) { svgNgam.innerHTML = ""; svgNhan.innerHTML = ""; return; }
     var p = goc();
     var alpha = Math.round(Math.atan2(p.y - b.y, b.x - p.x) * 180 / Math.PI);
     svgNgam.innerHTML =
       '<polygon points="' + p.x + ',' + p.y + ' ' + b.x + ',' + p.y + ' ' + b.x + ',' + b.y + '" />' +
-      '<rect x="' + (b.x - 12) + '" y="' + (p.y - 12) + '" width="12" height="12" class="goc-vuong-ngam"/>' +
+      '<rect x="' + (b.x - 12) + '" y="' + (p.y - 12) + '" width="12" height="12" class="goc-vuong-ngam"/>';
+    // "cạnh đối" đặt bên TRÁI đường thẳng đứng (phía trong tam giác), vì bên phải thường có bia khác
+    svgNhan.innerHTML =
       '<text x="' + (p.x + 46) + '" y="' + (p.y - 8) + '">α ≈ ' + alpha + '°</text>' +
       '<text x="' + ((p.x + b.x) / 2) + '" y="' + (p.y + 18) + '" class="nhan-canh">cạnh kề</text>' +
-      '<text x="' + (b.x + 8) + '" y="' + ((p.y + b.y) / 2) + '" class="nhan-canh">cạnh đối</text>';
+      '<text x="' + (b.x - 8) + '" y="' + ((p.y + b.y) / 2) + '" class="nhan-canh" text-anchor="end">cạnh đối</text>';
   }
 
   function trungBia(bia) {

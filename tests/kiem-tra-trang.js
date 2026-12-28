@@ -82,7 +82,26 @@ async function taoTrang(trinhDuyet, tuyChon, tienDo) {
     }
     await p.ngu.close();
 
-    // 4. Mở từ Zalo: trang đăng nhập hướng dẫn mở bằng trình duyệt
+    // 4. Địa chỉ sai (kể cả nằm sâu nhiều thư mục) hiện trang 404 có đủ giao diện và nút về trang chủ
+    p = await taoTrang(trinhDuyet);
+    await p.trang.goto(GOC + "thu-muc/khong/co-trang-nay");
+    t.kiemTra(await p.trang.locator("text=Không tìm thấy trang").count() > 0, "Địa chỉ sai không hiện trang 404");
+    var nenTrang = await p.trang.evaluate(function () { return getComputedStyle(document.body, "::before").backgroundImage; });
+    t.kiemTra(/nen-nui/.test(nenTrang), "Trang 404 không tải được CSS (đường dẫn sai)");
+    await p.trang.click("text=Về trang chủ");
+    t.kiemTra(/\/index\.html$/.test(p.trang.url()), "Nút Về trang chủ ở trang 404 dẫn sai: " + p.trang.url());
+    await p.ngu.close();
+
+    // 5. Trang nào cũng có ảnh xem trước khi gửi link (Zalo, Facebook) và biểu tượng
+    var fs = require("fs");
+    fs.readdirSync(t.GOC).filter(function (f) { return f.endsWith(".html") && f !== "404.html"; }).forEach(function (f) {
+      var html = fs.readFileSync(require("path").join(t.GOC, f), "utf8");
+      t.kiemTra(/property="og:image" content="https:\/\//.test(html), f + ": thiếu og:image");
+      t.kiemTra(/name="description"/.test(html), f + ": thiếu meta description");
+      t.kiemTra(/rel="icon"/.test(html), f + ": thiếu biểu tượng (favicon)");
+    });
+
+    // 6. Mở từ Zalo: trang đăng nhập hướng dẫn mở bằng trình duyệt
     p = await taoTrang(trinhDuyet, { viewport: { width: 375, height: 740 }, isMobile: true,
       userAgent: "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36 Zalo android/12100676" });
     await p.trang.goto(GOC + "login.html");

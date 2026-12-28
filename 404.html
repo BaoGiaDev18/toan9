@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không tìm thấy trang · Toán 9+</title>
+  <!-- Trang 404: GitHub Pages hiện trang này khi địa chỉ không có thật.
+       Địa chỉ sai có thể nằm sâu nhiều thư mục (ví dụ /toan9/a/b), nên đường dẫn tương đối
+       như "css/style.css" sẽ sai. Vì vậy trang này tự tìm thư mục gốc của web bằng JS. -->
+  <script>
+    // Trên GitHub Pages web nằm ở /toan9/, chạy ở máy mình thì nằm ở /
+    var GOC_WEB = location.hostname.endsWith("github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/";
+    document.write('<base href="' + GOC_WEB + '">');
+  </script>
+  <link rel="icon" href="img/bieu-tuong.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=20261228e">
+</head>
+<body>
+  <main class="khung">
+    <section class="the the-hep" style="text-align: center">
+      <p class="nhan">Lỗi 404</p>
+      <h1>Không tìm thấy trang</h1>
+      <p>Có thể đường link bị gõ sai, hoặc trang này đã được đổi tên. Vịt Nón Cam đưa bạn về nhé!</p>
+      <div class="hang-nut" style="justify-content: center">
+        <a class="nut nut-cam" href="index.html">Về trang chủ</a>
+        <a class="nut nut-vien" href="chapters.html">Xem các chương</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
