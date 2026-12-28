@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đăng nhập · Toán 9+</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228b">
+  <link rel="stylesheet" href="css/style.css?v=20261228c">
 </head>
 <body>
 
@@ -23,6 +23,18 @@
       <p class="nhan">Tài khoản</p>
       <h1 id="tieu-de-form">Đăng nhập</h1>
       <p class="chu-phu">Đăng nhập để giữ điểm khi đổi máy và có tên trên bảng xếp hạng. Điểm bạn đã chơi trên máy này sẽ được chuyển vào tài khoản.</p>
+
+      <!-- Hiện khi mở web trong Zalo, Messenger, Facebook...: Google chặn đăng nhập trong các ứng dụng này -->
+      <div class="bao-trinh-duyet an" id="bao-trinh-duyet" role="alert">
+        <p><b>Bạn đang mở web trong <span id="ten-ung-dung">ứng dụng</span>.</b>
+           Google không cho đăng nhập ở đây. Hãy mở web bằng Chrome hoặc Safari:
+           bấm nút <b>⋯</b> ở góc màn hình rồi chọn <b>Mở bằng trình duyệt</b>.</p>
+        <div class="hang-nut">
+          <a class="nut nut-cam nut-nho an" id="nut-mo-chrome" href="#">Mở bằng Chrome</a>
+          <button class="nut nut-vien nut-nho" id="nut-chep-link" type="button">Chép link</button>
+        </div>
+        <p class="chu-phu">Hoặc dùng email ở dưới, cách này vẫn đăng nhập được ngay trong ứng dụng.</p>
+      </div>
 
       <button class="nut nut-vien nut-rong" id="nut-google" type="button">
         <span class="chu-g" aria-hidden="true">G</span> Đăng nhập bằng Google
@@ -52,20 +64,43 @@
 
   </main>
 
-  <script src="data/curriculum.js?v=20261228b"></script>
+  <script src="data/curriculum.js?v=20261228c"></script>
   <!-- Firebase: đăng nhập + lưu điểm online -->
-  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=20261228b"></script>
-  <script src="js/tien-do.js?v=20261228b"></script>
-  <script src="js/tai-khoan.js?v=20261228b"></script>
-  <script src="js/giao-dien.js?v=20261228b"></script>
+  <script src="thu-vien/firebase/firebase-app-compat.js"></script>
+  <script src="thu-vien/firebase/firebase-auth-compat.js"></script>
+  <script src="thu-vien/firebase/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=20261228c"></script>
+  <script src="js/tien-do.js?v=20261228c"></script>
+  <script src="js/tai-khoan.js?v=20261228c"></script>
+  <script src="js/giao-dien.js?v=20261228c"></script>
   <script>
     veDauTrang();
 
     var dangKy = false;   // false = đang ở chế độ Đăng nhập, true = Đăng ký
     var baoLoi = document.getElementById("bao-loi");
+
+    // Mở trong Zalo, Messenger... thì hướng dẫn mở bằng trình duyệt thật
+    var ungDung = layTrinhDuyetNhung();
+    if (ungDung) {
+      document.getElementById("bao-trinh-duyet").classList.remove("an");
+      document.getElementById("ten-ung-dung").textContent = ungDung;
+      document.getElementById("nut-google").disabled = true;
+      // Android: link intent:// mở thẳng trang này bằng Chrome
+      if (/Android/i.test(navigator.userAgent)) {
+        var nutChrome = document.getElementById("nut-mo-chrome");
+        nutChrome.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+        nutChrome.classList.remove("an");
+      }
+      document.getElementById("nut-chep-link").addEventListener("click", function () {
+        var nut = this;
+        var link = location.origin + location.pathname;
+        navigator.clipboard.writeText(link).then(function () {
+          nut.textContent = "✅ Đã chép. Dán vào Chrome/Safari";
+        }).catch(function () {
+          prompt("Chép link này rồi dán vào Chrome hoặc Safari:", link);
+        });
+      });
+    }
 
     if (!coFirebase) {
       document.getElementById("khu-chua-cai").classList.remove("an");

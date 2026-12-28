@@ -13,7 +13,7 @@
 //   nhanVat.ganVaoTrangChu(theChua)                  (trang chủ)
 // =========================================================
 
-import * as THREE from "https://unpkg.com/three@0.184.0/build/three.module.js";
+import * as THREE from "../thu-vien/three/three.module.min.js";   // three.js 0.184.0, để sẵn trong web (không phụ thuộc CDN)
 
 var RONG = 96;    // kích thước khung vẽ vịt nhỏ ở trang chọn màn (px)
 var CAO = 116;
