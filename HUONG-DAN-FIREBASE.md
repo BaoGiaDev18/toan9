@@ -41,6 +41,7 @@ baogiadev18.github.io
 2. Chọn vị trí gần Việt Nam: **asia-southeast1 (Singapore)**. Không đổi được sau này.
 3. Chọn **Start in production mode** → **Create**.
 4. Mở tab **Rules**, xóa hết, dán toàn bộ nội dung file `firestore.rules` vào, bấm **Publish**.
+   Push lên GitHub KHÔNG tự cập nhật Rules: mỗi lần file `firestore.rules` đổi, phải dán lại và Publish.
 
 ## 6. Thử
 
@@ -75,4 +76,6 @@ Không lưu email trong Firestore (email chỉ nằm trong phần Authentication
 ## Giới hạn
 
 - Gói miễn phí: 50.000 lượt đọc và 20.000 lượt ghi mỗi ngày, quá đủ cho một lớp hay một trường.
-- Điểm do trình duyệt tự tính rồi gửi lên, nên một bạn rành máy tính vẫn có thể sửa điểm. Rules chỉ chặn được điểm vô lý (quá 10.000). Với web học tập trong lớp thì vậy là đủ.
+- Điểm do trình duyệt tự tính rồi gửi lên, nên một bạn rành máy tính vẫn có thể sửa điểm. Rules chặn những kiểu dễ nhất: id màn giả, tổng điểm quá 60 × số màn, và điểm tăng nhanh hơn 60 điểm mỗi 15 giây. Muốn chặn hẳn phải để máy chủ (Cloud Functions) chấm điểm.
+- Tên hiển thị được kiểm tra từ tục và link ở trình duyệt (hàm `kiemTraTen` trong `js/tai-khoan.js`, thêm từ vào `TU_CAM`).
+- Đăng nhập trên máy đang có điểm chơi lúc chưa đăng nhập thì web hỏi có gộp không (máy dùng chung). Đăng xuất khi điểm mới nhất chưa lên mạng thì web hỏi lại trước khi xóa.

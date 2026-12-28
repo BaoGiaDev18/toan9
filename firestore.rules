@@ -1,5 +1,12 @@
 // Luật bảo vệ dữ liệu Firestore cho Toán 9+.
 // Dán toàn bộ file này vào Firebase console → Firestore Database → Rules → Publish.
+// (Push lên GitHub KHÔNG tự cập nhật luật trên Firebase, phải dán tay mỗi lần file này đổi.)
+//
+// Vì điểm do trình duyệt tính rồi gửi lên, luật này chặn những kiểu gian lận dễ nhất:
+// - tienDo chỉ được chứa id màn có thật (danh sách cacMan bên dưới)
+// - tổng điểm không vượt quá 60 điểm × số màn đã chơi (mỗi màn tối đa 6 câu × 10 điểm)
+// - mỗi lần lưu, điểm chỉ được tăng một chút, tùy theo thời gian từ lần lưu trước
+//   (không thể chơi xong 1 màn nhanh hơn 15 giây)
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -9,24 +16,54 @@ service cloud.firestore {
       // Ai cũng xem được (để hiện bảng xếp hạng). Trong đó chỉ có tên và điểm, không có email.
       allow read: if true;
 
-      // Chỉ chính chủ (đã đăng nhập, đúng uid) mới được tạo/sửa tài liệu của mình,
-      // và dữ liệu phải đúng dạng.
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && duLieuHopLe(request.resource.data);
+      // Tạo mới: chỉ chính chủ, dữ liệu đúng dạng
+      allow create: if laChinhChu(uid) && duLieuHopLe(request.resource.data);
+
+      // Sửa: chỉ chính chủ, dữ liệu đúng dạng, và điểm không tăng quá nhanh
+      allow update: if laChinhChu(uid)
+        && duLieuHopLe(request.resource.data)
+        && khongTangQuaNhanh(request.resource.data, resource.data);
 
       // Không ai được xóa từ web
       allow delete: if false;
     }
 
+    function laChinhChu(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Danh sách id màn. Thêm màn mới trong data/curriculum.js thì thêm id vào đây.
+    function cacMan() {
+      return [
+        'lop9-c1-m1', 'lop9-c1-m2', 'lop9-c1-m3', 'lop9-c1-m4', 'lop9-c2-m1',
+        'lop9-c2-m2', 'lop9-c2-m3', 'lop9-c2-m4', 'lop9-c2-m5', 'lop9-c3-m1',
+        'lop9-c3-m2', 'lop9-c3-m3', 'lop9-c3-m4', 'lop9-c3-m5', 'lop9-c3-m6',
+        'lop9-c4-m1', 'lop9-c4-m2', 'lop9-c4-m3', 'lop9-c4-m4', 'lop9-c4-m5',
+        'lop9-c5-m1', 'lop9-c5-m2', 'lop9-c5-m3', 'lop9-c5-m4', 'lop9-c5-m5',
+        'lop9-c6-m1', 'lop9-c6-m2', 'lop9-c6-m3', 'lop9-c6-m4', 'lop9-c6-m5',
+        'lop9-c7-m1', 'lop9-c7-m2', 'lop9-c7-m3', 'lop9-c7-m4', 'lop9-c8-m1',
+        'lop9-c8-m2', 'lop9-c8-m3', 'lop9-c8-m4', 'lop9-c9-m1', 'lop9-c9-m2',
+        'lop9-c9-m3', 'lop9-c9-m4', 'lop9-c10-m1', 'lop9-c10-m2', 'lop9-c10-m3',
+        'lop9-c10-m4'
+      ];
+    }
+
     function duLieuHopLe(d) {
       return d.keys().hasOnly(['tenHienThi', 'tongDiem', 'tongSao', 'soManQua', 'tienDo', 'capNhat'])
         && d.tenHienThi is string && d.tenHienThi.size() >= 1 && d.tenHienThi.size() <= 30
-        && d.tongDiem is int && d.tongDiem >= 0 && d.tongDiem <= 10000
-        && d.tongSao is int && d.tongSao >= 0 && d.tongSao <= 1000
-        && d.soManQua is int && d.soManQua >= 0 && d.soManQua <= 500
         && d.tienDo is map
+        && d.tienDo.keys().hasOnly(cacMan())
+        && d.tongDiem is int && d.tongDiem >= 0 && d.tongDiem <= d.tienDo.size() * 60
+        && d.tongSao is int && d.tongSao >= 0 && d.tongSao <= d.tienDo.size() * 3
+        && d.soManQua is int && d.soManQua >= 0 && d.soManQua <= d.tienDo.size()
         && d.capNhat == request.time;
+    }
+
+    // Được tăng 60 điểm, cộng thêm 60 điểm cho mỗi 15 giây kể từ lần lưu trước.
+    // Đổi tên (điểm không đổi) thì lúc nào cũng được.
+    function khongTangQuaNhanh(moi, cu) {
+      return moi.tongDiem - cu.tongDiem <= 60 +
+        (request.time.toMillis() - cu.capNhat.toMillis()) / 15000 * 60;
     }
   }
 }

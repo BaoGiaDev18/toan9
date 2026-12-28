@@ -55,11 +55,13 @@ if (coFirebase) {
     db.collection("users").doc(user.uid).get().then(function (taiLieu) {
       var duLieu = taiLieu.exists ? taiLieu.data() : {};
       tenNguoiDung = duLieu.tenHienThi || tenChoDangKy || user.displayName || "Học sinh";
+      if (kiemTraTen(tenNguoiDung) !== "") tenNguoiDung = "Học sinh";   // tên Google không hợp lệ
 
-      var tienDoMay = docTienDo();
+      var tienDoMay = layDiemMayDeGop(user);
       var tienDoGop = gopTienDo(tienDoMay, duLieu.tienDo || {});
       var mayDaDoi = JSON.stringify(tienDoGop) !== JSON.stringify(tienDoMay);
       luuTienDo(tienDoGop);
+      localStorage.setItem(KHOA_CHU_DIEM, user.uid);   // điểm trên máy giờ là của tài khoản này
 
       daBietTaiKhoan = true;
       daGopXong = true;
@@ -76,6 +78,30 @@ if (coFirebase) {
   });
 } else {
   daBietTaiKhoan = true;
+}
+
+// Điểm trên máy là của ai? Lưu uid ở đây. Trống = điểm chơi lúc chưa đăng nhập.
+var KHOA_CHU_DIEM = "toan9-chu-diem";
+// "1" = có điểm mới chưa lưu được lên Firestore (mất mạng, lỗi...). Đăng xuất lúc này sẽ mất điểm.
+var KHOA_CHUA_GUI = "toan9-chua-gui";
+
+// Lấy điểm trên máy để gộp vào tài khoản vừa đăng nhập.
+// Máy dùng chung: điểm trên máy có thể là của bạn khác, nên phải hỏi trước khi gộp.
+function layDiemMayDeGop(user) {
+  var tienDoMay = docTienDo();
+  var soMan = Object.keys(tienDoMay).length;
+  var chu = localStorage.getItem(KHOA_CHU_DIEM) || "";
+
+  if (soMan === 0 || chu === user.uid) return tienDoMay;   // không có gì, hoặc đúng là của mình
+  if (chu !== "") return {};                                // điểm của tài khoản khác: bỏ
+
+  // Điểm chơi lúc chưa đăng nhập: hỏi
+  var dongY = confirm(
+    "Máy này đang có " + tinhTongDiem() + " điểm (" + soMan + " màn) chơi lúc chưa đăng nhập.\n\n" +
+    "Gộp số điểm này vào tài khoản của bạn?\n" +
+    "Bấm Hủy nếu đó là điểm của bạn khác dùng chung máy."
+  );
+  return dongY ? tienDoMay : {};
 }
 
 // Vẽ lại đầu trang và báo cho trang biết (trang nào cần thì nghe sự kiện "tai-khoan-doi")
@@ -110,8 +136,11 @@ function demTongManQua() {
 }
 
 // Gửi điểm trên máy lên Firestore. js/tien-do.js gọi hàm này sau mỗi lần chơi xong.
+// Trả về Promise: true = đã lưu xong, false = chưa lưu được.
 function guiTienDoLenMay() {
-  if (!coFirebase || !nguoiDung || !daGopXong) return Promise.resolve();
+  if (!coFirebase || !nguoiDung) return Promise.resolve(false);
+  localStorage.setItem(KHOA_CHUA_GUI, "1");   // đánh dấu trước, gửi được rồi mới xóa
+  if (!daGopXong) return Promise.resolve(false);
   return db.collection("users").doc(nguoiDung.uid).set({
     tenHienThi: tenNguoiDung,
     tongDiem: tinhTongDiem(),
@@ -119,8 +148,12 @@ function guiTienDoLenMay() {
     soManQua: demTongManQua(),
     tienDo: docTienDo(),
     capNhat: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function () {
+    localStorage.removeItem(KHOA_CHUA_GUI);
+    return true;
   }).catch(function (loi) {
     console.log("Không lưu được điểm lên Firestore:", loi);
+    return false;
   });
 }
 
@@ -143,16 +176,78 @@ function dangKyEmail(ten, email, matKhau) {
 }
 
 function dangXuat() {
-  return auth.signOut().then(function () {
-    localStorage.removeItem(KHOA_LUU);   // xóa điểm trên máy (đã có bản trên Firestore)
-    location.href = "index.html";
+  // Còn điểm chưa lên Firestore thì thử gửi lại một lần trước khi xóa
+  var guiLai = localStorage.getItem(KHOA_CHUA_GUI) === "1" ? guiTienDoLenMay() : Promise.resolve(true);
+  return guiLai.then(function (daLuu) {
+    if (!daLuu && !confirm(
+      "Điểm mới nhất của bạn CHƯA lưu được lên mạng (có thể do mất mạng).\n\n" +
+      "Đăng xuất bây giờ sẽ mất số điểm đó. Vẫn đăng xuất?")) {
+      return;
+    }
+    return auth.signOut().then(function () {
+      // Xóa điểm trên máy (đã có bản trên Firestore), để bạn khác dùng chung máy bắt đầu từ đầu
+      localStorage.removeItem(KHOA_LUU);
+      localStorage.removeItem(KHOA_CHU_DIEM);
+      localStorage.removeItem(KHOA_CHUA_GUI);
+      location.href = "index.html";
+    });
   });
 }
 
-// Đổi tên hiện trên bảng xếp hạng
+// Đổi tên hiện trên bảng xếp hạng. Tên không hợp lệ hoặc lưu lỗi thì Promise báo lỗi.
 function doiTen(tenMoi) {
+  var loiTen = kiemTraTen(tenMoi);
+  if (loiTen) return Promise.reject(new Error(loiTen));
+  var tenCu = tenNguoiDung;
   tenNguoiDung = tenMoi;
-  return guiTienDoLenMay().then(baoTaiKhoanDoi);
+  return guiTienDoLenMay().then(function (daLuu) {
+    if (!daLuu) {
+      tenNguoiDung = tenCu;
+      throw new Error("Chưa lưu được tên. Kiểm tra mạng rồi thử lại nhé.");
+    }
+    baoTaiKhoanDoi();
+  });
+}
+
+// ---------------- Kiểm tra tên hiển thị ----------------
+// Tên hiện công khai cho mọi học sinh, nên chặn từ tục và link.
+// Trả về "" nếu tên dùng được, hoặc câu báo lỗi.
+
+// Từ bị chặn, viết CÓ DẤU: chỉ chặn khi đúng cả dấu, để "Lớn", "Các", "Buổi", "Đèo" vẫn dùng được.
+var TU_CAM_CO_DAU = ["địt", "lồn", "cặc", "buồi", "đụ", "đéo", "đĩ", "điếm"];
+// Từ bị chặn, viết không dấu (kiểu viết tắt trên mạng).
+var TU_CAM = [
+  "dit", "dm", "dmm", "dcm", "dkm", "vcl", "vkl", "vl", "clm", "cmm", "loz", "lol",
+  "dume", "duma", "occho", "oc cho", "cho chet", "sex", "fuck", "fck", "shit", "bitch", "dick", "porn"
+];
+
+// "Đồ Ngốc!!" -> "do ngoc": bỏ dấu, chữ thường, chỉ giữ chữ và số
+function boDau(chu) {
+  return chu.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "D")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function kiemTraTen(ten) {
+  ten = (ten || "").trim();
+  if (ten.length < 2) return "Tên cần ít nhất 2 ký tự.";
+  if (ten.length > 30) return "Tên dài tối đa 30 ký tự.";
+  if (/https?:|www\.|\.com|\.vn|[<>]/i.test(ten)) return "Tên không được chứa link hay ký tự < >.";
+  var coDau = " " + ten.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+  for (var j = 0; j < TU_CAM_CO_DAU.length; j++) {
+    if (coDau.indexOf(" " + TU_CAM_CO_DAU[j] + " ") >= 0) return "Tên này có từ không phù hợp. Chọn tên khác nhé.";
+  }
+  var chuan = " " + boDau(ten) + " ";
+  var lienNhau = boDau(ten).replace(/ /g, "");   // bắt kiểu viết tách "đ.m" hay "v c l"
+  for (var i = 0; i < TU_CAM.length; i++) {
+    var tu = TU_CAM[i];
+    // Từ ngắn (như "dm", "vl") chỉ chặn khi đứng riêng, để không chặn nhầm "Nguyễn", "Vĩnh Long"...
+    if (chuan.indexOf(" " + tu + " ") >= 0) return "Tên này có từ không phù hợp. Chọn tên khác nhé.";
+    if (lienNhau === tu.replace(/ /g, "") || (tu.length >= 4 && tu.indexOf(" ") < 0 && lienNhau.indexOf(tu) >= 0)) {
+      return "Tên này có từ không phù hợp. Chọn tên khác nhé.";
+    }
+  }
+  return "";
 }
 
 // Lấy những người điểm cao nhất. Trả về Promise với mảng [{ uid, tenHienThi, tongDiem, ... }]
