@@ -342,26 +342,35 @@ function taoLuaChon(cau) {
     });
   } else {
     luaChon.push({ chu: vietSo(cau.dung), dung: true });
-    taoDapAnSai(cau.dung).forEach(function (so) {
+    taoDapAnSai(cau.dung, cau.sai).forEach(function (so) {
       luaChon.push({ chu: vietSo(so), dung: false });
     });
   }
   return xaoTron(luaChon);
 }
 
-// 3 số sai "na ná" số đúng: lệch 1, lệch 2, gấp đôi, một nửa, đổi dấu...
-function taoDapAnSai(so) {
+// 3 số sai cho câu "nhap".
+// - Câu có "sai: [..]" (lỗi hay gặp do người soạn viết sẵn) thì dùng các số đó trước.
+// - Còn thiếu thì tự tạo: một dãy cách đều có đáp án đúng nằm ở vị trí NGẪU NHIÊN
+//   (không phải lúc nào cũng ở giữa), nên không đoán được bằng mẹo "chọn số ở giữa".
+function taoDapAnSai(so, saiCoSan) {
   var soLe = (String(so).split(".")[1] || "").length;   // số chữ số sau dấu phẩy
-  var buoc = Math.pow(10, -soLe);                        // 1, 0,1, 0,01...
-  var ganDung = [so + buoc, so - buoc, so + 2 * buoc, so * 2, so / 2, so + 10 * buoc];
-  if (so < 0) ganDung.push(-so);                         // quên dấu trừ
+  var buoc = Math.pow(10, -soLe);                        // 1; 0,1; 0,01...
+  if (soLe === 0 && Math.abs(so) >= 50) buoc = Math.pow(10, Math.floor(Math.log10(Math.abs(so))) - 1);   // 120 → bước 10
   var ketQua = [];
-  xaoTron(ganDung).concat([so + 3 * buoc, so + 4 * buoc, so + 5 * buoc]).forEach(function (x) {
-    x = Number(x.toFixed(soLe));                         // bỏ lỗi làm tròn kiểu 0,30000000004
-    if (ketQua.length < 3 && x !== so && ketQua.indexOf(x) < 0 && !(so >= 0 && x < 0)) {
-      ketQua.push(x);
-    }
-  });
+
+  function them(x) {
+    x = Number(Number(x).toFixed(soLe));                 // bỏ lỗi làm tròn kiểu 0,30000000004
+    if (ketQua.length < 3 && x !== so && ketQua.indexOf(x) < 0 && !(so >= 0 && x < 0)) ketQua.push(x);
+  }
+
+  (saiCoSan || []).forEach(them);
+
+  // Đáp án đúng đứng thứ "viTri" (0..3) trong dãy 4 số cách đều
+  var viTri = Math.floor(Math.random() * 4);
+  for (var i = 0; i < 4; i++) them(so + (i - viTri) * buoc);
+  // Bị loại vì âm (đáp án nhỏ): lấp bằng các số lớn hơn
+  for (var k = 1; ketQua.length < 3; k++) them(so + (3 - viTri + k) * buoc);
   return ketQua;
 }
 
