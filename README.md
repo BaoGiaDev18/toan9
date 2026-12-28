@@ -34,7 +34,7 @@ web/
 ├── img/nen-nui.svg          ảnh nền núi low-poly hoàng hôn
 ├── data/
 │   ├── curriculum.js        10 chương, 46 màn của Lớp 9 (chỉ dữ liệu)
-│   └── questions/lop9.js    câu hỏi của cả 10 chương (46 màn, 232 câu)
+│   └── questions/lop9.js    câu hỏi của cả 10 chương (46 màn, 460 câu, mỗi màn 10 câu)
 ├── js/
 │   ├── tien-do.js           đọc/ghi điểm, sao, mở khóa màn (localStorage)
 │   ├── firebase-config.js   cấu hình Firebase (để trống = chưa bật tài khoản)
@@ -84,7 +84,8 @@ Mỗi game đọc `thongTin.viTri` (màn thứ mấy trong chương) để bật
 
 - Mỗi câu chỉ được trả lời **một lần** (một phát bắn, một nhát chém, một lần rót...).
 - Trả lời sai hoặc hết giờ thì game dừng lại, hiện đáp án đúng và lời giải, bấm "Chơi tiếp".
-- Câu kiểu "nhap" (gõ số) trong game phải chọn sẽ có thêm 3 đáp án sai tự tạo (hàm `taoDapAnSai` trong `js/tro-choi.js`).
+- Câu kiểu "nhap" (gõ số) trong game phải chọn sẽ có thêm 3 đáp án sai: lấy từ `sai: [..]` nếu có (lỗi hay gặp), còn thiếu thì tự tạo (hàm `taoDapAnSai` trong `js/tro-choi.js`).
+- Mỗi lượt chơi bốc ngẫu nhiên 6 câu trong kho câu của màn, thứ tự ngẫu nhiên (`chonCauHoi` trong `js/giao-dien.js`). Mỗi màn nên có từ 10 câu để chơi lại không nhớ đáp án. Đừng tăng quá 6 câu một lượt: `firestore.rules` tính mỗi màn tối đa 60 điểm.
 - Nút 🔊 để tắt/bật âm thanh (tự tạo bằng Web Audio, không cần file mp3).
 
 ## Muốn thêm câu hỏi
@@ -93,7 +94,7 @@ Mở `data/questions/lop9.js`, chép một câu có sẵn rồi sửa. Hai kiể
 
 ```js
 { kieu: "chon", cauHoi: "...", dapAn: ["đúng", "sai 1", "sai 2", "sai 3"], dung: 0, loiGiai: "..." }
-{ kieu: "nhap", cauHoi: "...", dung: 18, loiGiai: "..." }
+{ kieu: "nhap", cauHoi: "...", dung: 18, sai: [12, 36], loiGiai: "..." }   // sai: không bắt buộc
 ```
 
 Thêm `he: ["x + y = 10", "x - y = 4"]` nếu câu có hệ phương trình (viết dấu trừ bằng phím `-`).

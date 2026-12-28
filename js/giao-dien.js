@@ -122,6 +122,14 @@ function veDuongNoi(loTrinh) {
 
 // ---------------- Dùng cho các game ----------------
 
+// Mỗi lượt chơi lấy ngẫu nhiên vài câu trong kho câu của màn, thứ tự cũng ngẫu nhiên,
+// để chơi lại không thể chỉ nhớ đáp án. Tối đa 6 câu (firestore.rules tính mỗi màn ≤ 60 điểm).
+var SO_CAU_MOI_LUOT = 6;
+
+function chonCauHoi(khoCau) {
+  return xaoTron(khoCau).slice(0, SO_CAU_MOI_LUOT);
+}
+
 // Xáo trộn thứ tự một mảng (trả về mảng mới, không sửa mảng cũ)
 function xaoTron(mang) {
   var ketQua = mang.slice();
