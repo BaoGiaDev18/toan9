@@ -56,7 +56,15 @@ web/
     ├── mo-khoa.js           C9 Mở khóa mật thất
     ├── rot-nuoc.js          C10 Phòng thí nghiệm nước
     └── cu/                  4 game cũ (cân, đua, thám tử, xúc xắc), không còn dùng, giữ để tham khảo
+├── thu-vien/                thư viện để sẵn (Firebase, KaTeX, three.js, pháo giấy, phông chữ): không sửa
+├── tests/                   test tự động (xem mục "Chạy test")
+├── cong-cu/doi-phien-ban.js đổi ?v= trong mọi file .html
+└── package.json, firebase.json, .github/workflows/   chỉ dùng cho test, web không cần
 ```
+
+Thứ tự thẻ `<script>` trong mỗi trang là quan trọng, vì các file dùng chung biến của nhau:
+`data/` → `thu-vien/firebase` → `firebase-config.js` → `tien-do.js` → `tai-khoan.js` → `giao-dien.js` → `tro-choi.js` → `ve-hinh.js` → `anh-3d.js` → `games/`.
+Đổi thứ tự là có thể hỏng (lỗi "... is not defined"). `npm test` sẽ bắt được lỗi này.
 
 ## Luật chơi hiện tại
 
@@ -117,8 +125,19 @@ Danh sách đủ các loại hình nằm ở đầu file `js/ve-hinh.js` (biến
 3. Trong `game.html`: thêm thẻ `<script src="games/cau-ca.js">` và một dòng `"cau-ca": batDauCauCa` vào bảng `CAC_GAME`.
 
 ## Cập nhật trang mà trình duyệt vẫn hiện bản cũ?
-Các file CSS/JS được gọi kèm `?v=...` (ví dụ `css/style.css?v=20261225c`) trong `index.html`, `chapters.html`, `game.html`.
-Mỗi lần sửa CSS/JS, đổi số `v` này (ví dụ sang ngày hôm đó) để trình duyệt tải file mới thay vì dùng bản cũ đã lưu.
+Các file CSS/JS được gọi kèm `?v=...` (ví dụ `css/style.css?v=20261228a`) trong mọi file `.html`.
+Mỗi lần sửa CSS/JS, chạy `npm run phien-ban` (hoặc `node cong-cu/doi-phien-ban.js`): lệnh này tự đổi `?v=` ở mọi trang
+để trình duyệt tải file mới thay vì dùng bản cũ đã lưu.
+
+## Chạy test
+Lần đầu: `npm install` rồi `npx playwright install chromium`.
+
+- `npm test`: kiểm tra dữ liệu câu hỏi (đủ 10 câu mỗi màn, đáp án hợp lệ, có lời giải, hình vẽ được, danh sách màn trong `firestore.rules` khớp `curriculum.js`),
+  các hàm quan trọng (lọc tên, đáp án nhiễu, bốc câu, gộp điểm), và mở web bằng trình duyệt thật (mọi trang không lỗi, cả 46 màn chơi được,
+  không tràn ngang trên điện thoại, không tải gì từ bên ngoài ngoài Firebase).
+- `npm run test:luat`: kiểm tra `firestore.rules` trên Firestore giả lập (cần Java và `firebase-tools`).
+
+Trên GitHub, test tự chạy cho mỗi pull request (tab **Actions**). Dấu ✓ xanh là an toàn để merge.
 
 ## Đồ vật 3D
 Ảnh đồ vật trong các game (máy bay, vịt, trái cây, chuột, búa, pháo, bia, vòi nước...) nằm trong `js/anh-3d.js` (biến `ANH_3D`, hàm `anh3D("ten")`). Ảnh tạo bằng Tripo AI, lưu dạng webp nhúng sẵn. File này phải nạp TRƯỚC các file trong `games/`.

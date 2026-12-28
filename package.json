@@ -1,0 +1,13 @@
+{
+  "name": "toan9",
+  "private": true,
+  "description": "Web học Toán 9 bằng minigame. Web chạy thẳng bằng HTML/CSS/JS, file này chỉ dùng để chạy test.",
+  "scripts": {
+    "test": "node tests/kiem-tra-du-lieu.js && node tests/kiem-tra-ham.js && node tests/kiem-tra-trang.js",
+    "test:luat": "firebase emulators:exec --only firestore --project demo-toan9 \"node tests/luat-firestore.mjs\"",
+    "phien-ban": "node cong-cu/doi-phien-ban.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
