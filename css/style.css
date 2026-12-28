@@ -989,6 +989,7 @@ a  { color: var(--xanh-dam); font-weight: 500; }
 .tam-giac-ngam .goc-vuong-ngam { fill: none; stroke: var(--cam); stroke-width: 2; }
 .tam-giac-ngam text { font-family: var(--font-tieu-de); font-weight: 800; fill: var(--cam-dam); font-size: 15px; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
 .tam-giac-ngam .nhan-canh { font-size: 11px; font-weight: 600; }
+.tam-giac-ngam.nhan-ngam { z-index: 5; }   /* chữ nằm trên bia (bia z-index 4) */
 .khau-phao { width: 80px; height: 60px; z-index: 5; }
 .nong-phao { position: absolute; left: 22px; top: 6px; width: 62px; height: 18px; border-radius: 4px 9px 9px 4px; background: linear-gradient(180deg, #5A5058, #2A2226); transform-origin: 8px 9px; }
 .banh-phao { position: absolute; left: 6px; bottom: 0; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #A8774F, #6B4430); border: 4px solid #3A3036; }
