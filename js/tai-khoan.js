@@ -264,6 +264,20 @@ function layBangXepHang(soNguoi) {
     });
 }
 
+// Web đang mở trong trình duyệt "nhúng" của một ứng dụng (Zalo, Messenger...) không?
+// Google chặn đăng nhập trong các trình duyệt này (lỗi 403 disallowed_useragent).
+// Trả về tên ứng dụng, hoặc "" nếu là trình duyệt bình thường.
+function layTrinhDuyetNhung() {
+  var ua = navigator.userAgent || "";
+  if (/Zalo/i.test(ua)) return "Zalo";
+  if (/Messenger|FB_IAB\/MESSENGER/i.test(ua)) return "Messenger";
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
+  if (/Instagram/i.test(ua)) return "Instagram";
+  if (/TikTok|musical_ly|Bytedance/i.test(ua)) return "TikTok";
+  if (/\bLine\//i.test(ua)) return "Line";
+  return "";
+}
+
 // Đổi mã lỗi của Firebase thành câu tiếng Việt dễ hiểu
 function dichLoi(loi) {
   var bang = {
@@ -279,7 +293,9 @@ function dichLoi(loi) {
     "auth/popup-blocked": "Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
     "auth/network-request-failed": "Không có mạng. Kiểm tra kết nối rồi thử lại.",
     "auth/unauthorized-domain": "Trang web này chưa được thêm vào Authorized domains trong Firebase.",
-    "auth/operation-not-allowed": "Cách đăng nhập này chưa được bật trong Firebase."
+    "auth/operation-not-allowed": "Cách đăng nhập này chưa được bật trong Firebase.",
+    "auth/operation-not-supported-in-this-environment": "Trình duyệt này không hỗ trợ đăng nhập Google. Hãy mở web bằng Chrome hoặc Safari.",
+    "auth/web-storage-unsupported": "Trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh?). Hãy mở bằng Chrome hoặc Safari thường."
   };
   return bang[loi.code] || ("Có lỗi: " + loi.message);
 }
